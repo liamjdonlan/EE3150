@@ -54,40 +54,57 @@ Date: \fillin
 
 \newpage
 \subsection*{Task 1.2: The FFT}
-\textbf{DFT check:} Does the direct DFT match \texttt{np.fft.fft}? \fillin
 
-\textbf{Prediction before running the code:}
-% List all nonzero positive and negative bins, their signed frequencies,
-% and |X[k]|/N. Identify the remaining bins below the table.
+\textbf{DFT check:}
+The direct DFT matches \texttt{np.fft.fft}.
+The check returns \texttt{True}.
+
+\textbf{Prediction} I predict peaks at ±440 Hz and its harmonics through ±3960 Hz. Their heights should be \(1/(2m)\), where \(m\) is the harmonic number, and all other bins should be zero.
+
+\textbf{A4 spectrum results:}
+
 \begin{center}
 \renewcommand{\arraystretch}{1.4}
 \begin{tabular}{|c|c|c|c|c|}
 \hline
-Harmonic & Positive bin $k$ & Negative bin $k$ & Frequencies (Hz) & $|X[k]|/N$ \\
+Harmonic & Positive bin $k$ & Negative bin $k$
+& Frequencies (Hz) & $|X[k]|/N$ \\
 \hline
-1 & & & & \\ \hline
-2 & & & & \\ \hline
-3 & & & & \\ \hline
-4 & & & & \\ \hline
-5 & & & & \\ \hline
-6 & & & & \\ \hline
-7 & & & & \\ \hline
-8 & & & & \\ \hline
-9 & & & & \\ \hline
+1 & 440  & 7752 & $\pm 440$  & $1/2$  \\ \hline
+2 & 880  & 7312 & $\pm 880$  & $1/4$  \\ \hline
+3 & 1320 & 6872 & $\pm 1320$ & $1/6$  \\ \hline
+4 & 1760 & 6432 & $\pm 1760$ & $1/8$  \\ \hline
+5 & 2200 & 5992 & $\pm 2200$ & $1/10$ \\ \hline
+6 & 2640 & 5552 & $\pm 2640$ & $1/12$ \\ \hline
+7 & 3080 & 5112 & $\pm 3080$ & $1/14$ \\ \hline
+8 & 3520 & 4672 & $\pm 3520$ & $1/16$ \\ \hline
+9 & 3960 & 4232 & $\pm 3960$ & $1/18$ \\ \hline
 \end{tabular}
 \end{center}
-Predicted value in all remaining bins: \fillin
 
-\pic{task12_a4_spectrum.png}{A4 stem plot: $|X[k]|/N$ versus frequency, including negative frequencies.}
+The remaining bins are ideally zero. Harmonics 10 and above
+are skipped because they exceed half the sampling rate.
 
-\textbf{Largest $|X[k]|/N$ outside the predicted bins:} \fillin
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Lab_6/Part1/task1.2.png}
+    \caption{A4 spectrum: $|X[k]|/N$ versus frequency.}
+    \label{fig:1.2}
+\end{figure}
 
-\textbf{Comment on its size:} \fillin
 
-\textbf{Inverse FFT matches the original A4 samples:} \fillin
+\textbf{Largest $|X[k]|/N$ outside these bins:}
+$3.14\times10^{-14}$.
 
-\textbf{Largest magnitude of the inverse FFT's imaginary part:} \fillin
+\textbf{Comment on its size:}
+This is nearly zero and comes from numerical rounding error.
 
+\textbf{Inverse FFT check:}
+The inverse FFT recovers the original A4 samples.
+The check returns \texttt{True}.
+
+\textbf{Largest magnitude of the inverse FFT's imaginary part:}
+$5.84\times10^{-16}$, which is also rounding error.
 \newpage
 \section*{Part 2: Windowing and Zero Padding}
 \subsection*{Task 2.1: Leakage and Zero Padding}

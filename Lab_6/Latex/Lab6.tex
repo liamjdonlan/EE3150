@@ -1,19 +1,11 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,graphicx,array}
+\usepackage{float}
 \usepackage[hidelinks]{hyperref}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{6pt}
 
-% HOW TO FILL THIS IN:
-% 1. Upload this .tex file to Overleaf.
-% 2. Replace each \fillin with your answer.
-% 3. Upload images using the filenames below. The boxes become images automatically.
-%    You can also change a filename in \pic{filename}{caption}.
-% 4. Do the hand derivations and predictions yourself before running the code.
-% 5. Submit the compiled PDF and your Python code, including the spectrum explorer.
-%    Include the audio files requested in Part 3 with your submission.
-% Part 4 is optional bonus work and is not included here.
 
 \newcommand{\fillin}{\textit{[Fill in.]}}
 \newcommand{\pic}[2]{%
@@ -35,8 +27,8 @@
 \begin{center}
 {\Large Signals and Systems Lab 6}\\[4pt]
 Sampling, the FFT, and the Spectrogram\\[4pt]
-Colden Briggs\\
-Partners: \fillin\\
+Liam Donlan, Colden Briggs, Eben Radocchia
+
 Date: \fillin
 \end{center}
 
@@ -56,10 +48,10 @@ Date: \fillin
 \subsection*{Task 1.2: The FFT}
 
 \textbf{DFT check:}
-The direct DFT matches \texttt{np.fft.fft}.
-The check returns \texttt{True}.
+For the first 4096 samples of Twinkle, the direct DFT matches \texttt{np.fft.fft} within rounding error. The \texttt{np.allclose} check returns \texttt{True}.
 
-\textbf{Prediction} I predict peaks at ±440 Hz and its harmonics through ±3960 Hz. Their heights should be \(1/(2m)\), where \(m\) is the harmonic number, and all other bins should be zero.
+\textbf{Prediction:}
+I predict peaks at $\pm440$ Hz and its harmonics through $\pm3960$ Hz, with heights $1/(2m)$ for harmonic $m$. The one-second record contains 440 complete periods, so these peaks should land exactly on FFT bins and all other bins should be zero.
 
 \textbf{A4 spectrum results:}
 
@@ -82,113 +74,148 @@ Harmonic & Positive bin $k$ & Negative bin $k$
 \end{tabular}
 \end{center}
 
-The remaining bins are ideally zero. Harmonics 10 and above
-are skipped because they exceed half the sampling rate.
+The remaining bins are ideally zero. Harmonics 10 and above are skipped because they exceed half the sampling rate.
 
-\begin{figure}[h!]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.9\linewidth]{Lab_6/Part1/task1.2.png}
     \caption{A4 spectrum: $|X[k]|/N$ versus frequency.}
     \label{fig:1.2}
 \end{figure}
 
+The computed peaks agree with the predicted bins and amplitudes in the table.
 
 \textbf{Largest $|X[k]|/N$ outside these bins:}
 $3.14\times10^{-14}$.
 
 \textbf{Comment on its size:}
-This is nearly zero and comes from numerical rounding error.
+This is nearly zero compared with the tone peaks and comes from numerical rounding error.
 
 \textbf{Inverse FFT check:}
-The inverse FFT recovers the original A4 samples.
-The check returns \texttt{True}.
+The inverse FFT recovers the original A4 samples within rounding error. The \texttt{np.allclose} check returns \texttt{True}.
 
 \textbf{Largest magnitude of the inverse FFT's imaginary part:}
-$5.84\times10^{-16}$, which is also rounding error.
+$5.84\times10^{-16}$, which is also rounding error, so the recovered signal is effectively real.
+
 \newpage
 \section*{Part 2: Windowing and Zero Padding}
 \subsection*{Task 2.1: Leakage and Zero Padding}
+
 \textbf{Derive Equation (7) using the multiplication property.}
 \pic{task21_derivation.png}{Hand derivation of Equation (7).}
 
 \textbf{Predictions using the zeros of Equation (6):}
 
-$f_0=264$ Hz: single bin or many bins, and why? \fillin
+$f_0=264$ Hz: I expect one positive-frequency bin because 264 Hz falls exactly on the 8 Hz bin grid. There is a matching negative-frequency peak, and all remaining bins fall on zeros of the shifted window transforms from Equation (6).
 
-$f_0=261.63$ Hz: single bin or many bins, and why? \fillin
+$f_0=261.63$ Hz: I expect the spectrum to spread across many bins because 261.63 Hz falls between bins. The other bins no longer line up with the window-transform zeros, causing leakage.
 
-% Each plot must show the analytic curve, FFT markers, and 16N-padded FFT.
-\pic{task21_264.png}{264 Hz: analytic spectrum, FFT markers, and padded FFT, from 100 to 450 Hz.}
-\pic{task21_26163.png}{261.63 Hz: analytic spectrum, FFT markers, and padded FFT, from 100 to 450 Hz.}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Lab_6/Part2/task2.1_264.png}
+    \caption{264 Hz: analytic spectrum, original FFT, and zero-padded FFT, from 100 to 450 Hz.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Lab_6/Part2/task2.1_261.63.png}
+    \caption{261.63 Hz: analytic spectrum, original FFT, and zero-padded FFT, from 100 to 450 Hz.}
+\end{figure}
 
 \textbf{Number of nonnegative-frequency bins above 1\% of the peak:}
 
-264 Hz: \fillin \qquad 261.63 Hz: \fillin
+264 Hz: 1 bin. \qquad 261.63 Hz: 63 bins.
 
-Do these counts agree with your predictions? \fillin
+\textbf{Do these counts agree with your predictions?}
+Yes. The 264 Hz tone occupies one positive-frequency bin, while the 261.63 Hz tone spreads across many bins, as predicted.
 
 \textbf{Largest-bin frequency for the 261.63 Hz tone:}
 
-Without padding: \fillin\ Hz. \qquad With padding: \fillin\ Hz.
+Without padding: 264 Hz. \qquad With padding: 261.5 Hz.
 
-\textbf{Using Equation (7), explain what padding changed and what stayed the same:}
-\fillin
+\textbf{What did zero padding change?}
+Padding changed the frequency spacing from 8 Hz to 0.5 Hz, putting the largest bin closer to 261.63 Hz. In Equation (7), $T$ and the window transform stay the same, so the main-lobe width and leakage are unchanged and the resolution does not improve.
 
 \newpage
 \subsection*{Task 2.2: Resolution Versus Zero Padding}
-% Divide both curves by the largest value of the padded spectrum.
-% Mark E4 and F4 with vertical lines.
-\pic{task22_256.png}{$N=256$: unpadded markers and 16384-point padded spectrum, from 250 to 450 Hz.}
-\pic{task22_512.png}{$N=512$: unpadded markers and 16384-point padded spectrum, from 250 to 450 Hz.}
 
-\textbf{Number of visible peaks:}
+Both FFT magnitudes are divided by the largest magnitude of the padded FFT. The vertical lines mark E4 at 329.63 Hz and F4 at 349.23 Hz.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Lab_6/Part2/task2.2_N256.png}
+    \caption{E4 and F4 with $N=256$, with and without padding, from 250 to 450 Hz.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Lab_6/Part2/task2.2_N512.png}
+    \caption{E4 and F4 with $N=512$, with and without padding, from 250 to 450 Hz.}
+\end{figure}
+
+\textbf{Number of visible tone peaks:}
+
 \begin{center}
-\renewcommand{\arraystretch}{1.6}
 \begin{tabular}{|c|c|c|}
 \hline
 Record length & No padding & Padded to 16384 \\
 \hline
-$N=256$ & & \\ \hline
-$N=512$ & & \\ \hline
+$N=256$ & 1 & 1 \\ \hline
+$N=512$ & 1 & 2 \\ \hline
 \end{tabular}
 \end{center}
 
-\textbf{Explain the table using the resolution rule:} \fillin
+\textbf{Explanation:}
+The $1/T$ resolution rule gives about 32 Hz for $N=256$ and 16 Hz for $N=512$, compared with the 19.60 Hz tone separation. The longer record separates the tones, but its unpadded markers miss the dip between the peaks; padding reveals the two peaks already present in that record's spectrum.
 
-\textbf{Shortest record length needed to resolve E4 and F4:}
+\textbf{Shortest record length:}
+The resolution rule estimates about 0.051 s, or 418 samples; this is an approximate limit rather than an exact separation threshold. Of the two tested lengths, 512 samples is the shortest that resolves the tones.
 
-$T_{\min}=$ \fillin\ s. \qquad $N_{\min}=$ \fillin\ samples.
-
-\textbf{Why can padding locate one tone more accurately but cannot separate these tones at $N=256$?}
-\fillin
+\textbf{Why does padding not separate the tones at $N=256$?}
+Padding samples the existing spectrum more closely, which helps locate the single-tone peak in Task 2.1. It cannot separate E4 and F4 at $N=256$ because their main lobes are merged, and padding does not lengthen the actual recording or narrow those lobes.
 
 \newpage
 \subsection*{Task 2.3: Windowing}
-\textbf{Using Equation (8), show that $|W_H(j2\pi/T)|=\tfrac12|W_H(0)|$.}
-\pic{task23_derivation.png}{Hand derivation of the Hann window's half-peak width.}
 
-\pic{task23_windows.png}{C4, $N=1024$: rectangular and Hann spectra in dB, padded to $64N$, from 150 to 400 Hz.}
+\textbf{Hand derivation using Equation (8):} \textbf{FILLLMEOINNF FILL ME IN}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Hand derivation.png}
+    \caption{Hands}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Lab_6/Part2/task2.3_window.png}
+    \caption{C4 with rectangular and Hann windows, $N=1024$, padded to $64N$, from 150 to 400 Hz. Each spectrum is normalized to its own peak and plotted in dB.}
+\end{figure}
+
+
 
 \begin{center}
-\renewcommand{\arraystretch}{1.6}
 \begin{tabular}{|c|c|c|}
 \hline
 Window & $-6$ dB width (Hz) & Highest sidelobe (dB) \\
 \hline
-Rectangular & & \\ \hline
-Hann & & \\ \hline
+Rectangular & 9.5 & $-13.2$ \\ \hline
+Hann & 15.9 & $-31.5$ \\ \hline
 \end{tabular}
 \end{center}
-\textbf{Does the Hann width match $2/T$ Hz? Show your comparison:} \fillin
 
-\pic{task23_weak_tone.png}{C4 plus weak D4, $N=2048$: both windows in dB, padded to $16N$, from 200 to 350 Hz.}
+\textbf{Does the Hann width match $2/T$?}
+Yes: for $T=0.125$ s, $2/T=16$ Hz, close to the measured 15.9 Hz. The small difference comes from measuring on a finite frequency grid.
 
-\textbf{Which window makes D4 visible, and at what level?} \fillin
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Lab_6/Part2/task2.3_weaktone.png}
+    \caption{C4 plus weak D4 with both windows, $N=2048$, padded to $16N$, from 200 to 350 Hz. Each spectrum is normalized to its own peak and plotted in dB.}
+\end{figure}
 
-\textbf{Explain using the sidelobe levels in the table:} \fillin
+\textbf{Which window shows D4, and why?}
+The Hann window shows D4 near 293.66 Hz at about $-40$ dB, while the rectangular window's leakage hides it. Hann has lower sidelobes ($-31.5$ dB versus $-13.2$ dB) that also fall faster away from C4, making the leakage near D4 low enough to reveal the weak tone.
 
-\textbf{Why did Lab 5's \texttt{plot\_spectrum} use a Hann window?} \fillin
-
+\textbf{Why did Lab 5 use a Hann window?}
+In Lab 5, \texttt{plot\_spectrum} multiplied each finite audio clip by \texttt{np.hanning(N)} to fade its ends and reduce FFT leakage, making the message bands, shifted carrier bands, and weak unwanted components easier to inspect. This window was applied only to the copy used for plotting; the modulation and filtering used the unwindowed signals.
+\clearpage
 \newpage
 \subsection*{AI Exploration: Spectrum Explorer}
 % Submit the interactive Python code separately.
@@ -236,8 +263,20 @@ Predicted filtered spectrum $|Y[k]|$: \fillin
 
 Predicted waveform $y(t)$: \fillin
 
-\pic{task31_spectra.png}{Original and low-pass filtered chirp spectra on the same axes, for $f\geq0$.}
-\pic{task31_waveform.png}{Filtered chirp $y(t)$ with a vertical line at the predicted $t_c$.}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Lab_6/part3/task31_spectra.png.png}
+    \caption{Original and low-pass filtered chirp spectra
+    for $f\geq0$.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Lab_6/part3/task31_waveform.png}
+    \caption{Filtered chirp with a vertical line at
+    $t_c\approx0.889$ s.}
+\end{figure}
+
 
 \textbf{Largest magnitude of the imaginary part with the correct filter:} \fillin
 

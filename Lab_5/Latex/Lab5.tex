@@ -561,7 +561,7 @@ rect = np.abs(s)                           # rectify
 plot_spectrum(rect, fs, 20000, "Rectified Signal Spectrum")
 
 rect = ideal_lowpass(rect, fs, W)          # keep only the baseband copy
-rect = rect - 2 / np.pi                    # remove DC offset
+rect = rect - np.mean(rect)                # remove DC offset
 rect = rect / np.max(np.abs(rect))         # normalize
 plot_spectrum(rect, fs, 20000, "Recovered Rectified Signal Spectrum")
 save_audio("recovered_rectified.wav", rect)
@@ -622,6 +622,6 @@ wherever the envelope is negative. The low-pass filter therefore recovers $\frac
 \newpage
 \section{Conclusion}
 
-We band-limited two audio clips, placed them on separate carriers, combined them, and reconstructed both channels. The transmitted bands had a 2000 Hz gap, allowing the ideal receiver filter to separate the messages. The recovered channel-1 waveform closely matched the band-limited original. Receiver phase errors reduced the recovered amplitude, with almost no recovery at a $90^\circ$ offset. Replacing the transmit and receive filters with RC filters attenuated upper message frequencies and left unwanted spectral content. For the bonus, standard AM with $\mu = 0.7$ kept the envelope positive (minimum 0.3), and rectifying, low-pass filtering, and removing the DC term recovered the message without a local carrier, at the cost of transmitting power in the carrier itself. The main takeaways are that carrier spacing prevents band overlap, receiver phase controls recovery, filter selectivity determines how well unwanted signals are rejected, and standard AM trades power efficiency for a simpler receiver that is insensitive to carrier phase but requires $\mu \le 1$ to avoid overmodulation.
+We band-limited two audio clips, placed them on separate carriers, combined them, and reconstructed both channels. The transmitted bands had a 2000 Hz gap, allowing the ideal receiver filter to separate the messages. The recovered channel-1 waveform closely matched the band-limited original. Receiver phase errors reduced the recovered amplitude, with almost no recovery at a $90^\circ$ offset. Replacing the transmit and receive filters with RC filters attenuated upper message frequencies and left unwanted spectral content. For the bonus, standard AM with $\mu = 0.7$ kept the envelope positive (minimum 0.3), and rectifying, low-pass filtering, and removing the DC term recovered the message without a local carrier that needs to match phase with the transmitter. The main takeaways are that carrier spacing prevents band overlap, receiver phase controls recovery, filter selectivity determines how well unwanted signals are rejected, and standard AM trades power efficiency for a simpler receiver that is insensitive to carrier phase but requires $\mu$ to be small enough to avoid overmodulation.
 
 \end{document}

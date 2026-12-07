@@ -1,0 +1,257 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,graphicx,array}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+% HOW TO FILL THIS IN:
+% 1. Upload this .tex file to Overleaf.
+% 2. Replace each \fillin with your answer.
+% 3. Upload images using the filenames below. The boxes become images automatically.
+%    You can also change a filename in \pic{filename}{caption}.
+% 4. Do the hand derivations and predictions yourself before running the code.
+% 5. Submit the compiled PDF and your Python code, including the spectrum explorer.
+%    Include the audio files requested in Part 3 with your submission.
+% Part 4 is optional bonus work and is not included here.
+
+\newcommand{\fillin}{\textit{[Fill in.]}}
+\newcommand{\pic}[2]{%
+  \par\medskip
+  \noindent\begin{minipage}{\linewidth}
+  \centering
+  \IfFileExists{#1}{%
+    \includegraphics[width=0.94\linewidth,height=2.6in,keepaspectratio]{#1}%
+  }{%
+    \fbox{\parbox[c][0.85in][c]{0.90\linewidth}{\centering
+    Upload \texttt{\detokenize{#1}} here.}}%
+  }
+  \par\smallskip {\small #2}
+  \end{minipage}\par\medskip
+}
+
+\begin{document}
+
+\begin{center}
+{\Large Signals and Systems Lab 6}\\[4pt]
+Sampling, the FFT, and the Spectrogram\\[4pt]
+Colden Briggs\\
+Partners: \fillin\\
+Date: \fillin
+\end{center}
+
+\section*{Introduction}
+% State the objective of the lab in 2--3 simple sentences.
+\fillin
+
+\section*{Part 1: Sampling and the FFT}
+\subsection*{Task 1.1: Hand Derivations}
+\textbf{Derive Equation (2) from the sampled record.}
+\pic{task11_derivation.png}{Hand derivation of Equation (2).}
+
+\textbf{Show that the spectrum repeats every $\omega_s$.}
+\pic{task11_periodicity.png}{Hand proof of periodicity.}
+
+\newpage
+\subsection*{Task 1.2: The FFT}
+\textbf{DFT check:} Does the direct DFT match \texttt{np.fft.fft}? \fillin
+
+\textbf{Prediction before running the code:}
+% List all nonzero positive and negative bins, their signed frequencies,
+% and |X[k]|/N. Identify the remaining bins below the table.
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+Harmonic & Positive bin $k$ & Negative bin $k$ & Frequencies (Hz) & $|X[k]|/N$ \\
+\hline
+1 & & & & \\ \hline
+2 & & & & \\ \hline
+3 & & & & \\ \hline
+4 & & & & \\ \hline
+5 & & & & \\ \hline
+6 & & & & \\ \hline
+7 & & & & \\ \hline
+8 & & & & \\ \hline
+9 & & & & \\ \hline
+\end{tabular}
+\end{center}
+Predicted value in all remaining bins: \fillin
+
+\pic{task12_a4_spectrum.png}{A4 stem plot: $|X[k]|/N$ versus frequency, including negative frequencies.}
+
+\textbf{Largest $|X[k]|/N$ outside the predicted bins:} \fillin
+
+\textbf{Comment on its size:} \fillin
+
+\textbf{Inverse FFT matches the original A4 samples:} \fillin
+
+\textbf{Largest magnitude of the inverse FFT's imaginary part:} \fillin
+
+\newpage
+\section*{Part 2: Windowing and Zero Padding}
+\subsection*{Task 2.1: Leakage and Zero Padding}
+\textbf{Derive Equation (7) using the multiplication property.}
+\pic{task21_derivation.png}{Hand derivation of Equation (7).}
+
+\textbf{Predictions using the zeros of Equation (6):}
+
+$f_0=264$ Hz: single bin or many bins, and why? \fillin
+
+$f_0=261.63$ Hz: single bin or many bins, and why? \fillin
+
+% Each plot must show the analytic curve, FFT markers, and 16N-padded FFT.
+\pic{task21_264.png}{264 Hz: analytic spectrum, FFT markers, and padded FFT, from 100 to 450 Hz.}
+\pic{task21_26163.png}{261.63 Hz: analytic spectrum, FFT markers, and padded FFT, from 100 to 450 Hz.}
+
+\textbf{Number of nonnegative-frequency bins above 1\% of the peak:}
+
+264 Hz: \fillin \qquad 261.63 Hz: \fillin
+
+Do these counts agree with your predictions? \fillin
+
+\textbf{Largest-bin frequency for the 261.63 Hz tone:}
+
+Without padding: \fillin\ Hz. \qquad With padding: \fillin\ Hz.
+
+\textbf{Using Equation (7), explain what padding changed and what stayed the same:}
+\fillin
+
+\newpage
+\subsection*{Task 2.2: Resolution Versus Zero Padding}
+% Divide both curves by the largest value of the padded spectrum.
+% Mark E4 and F4 with vertical lines.
+\pic{task22_256.png}{$N=256$: unpadded markers and 16384-point padded spectrum, from 250 to 450 Hz.}
+\pic{task22_512.png}{$N=512$: unpadded markers and 16384-point padded spectrum, from 250 to 450 Hz.}
+
+\textbf{Number of visible peaks:}
+\begin{center}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{|c|c|c|}
+\hline
+Record length & No padding & Padded to 16384 \\
+\hline
+$N=256$ & & \\ \hline
+$N=512$ & & \\ \hline
+\end{tabular}
+\end{center}
+
+\textbf{Explain the table using the resolution rule:} \fillin
+
+\textbf{Shortest record length needed to resolve E4 and F4:}
+
+$T_{\min}=$ \fillin\ s. \qquad $N_{\min}=$ \fillin\ samples.
+
+\textbf{Why can padding locate one tone more accurately but cannot separate these tones at $N=256$?}
+\fillin
+
+\newpage
+\subsection*{Task 2.3: Windowing}
+\textbf{Using Equation (8), show that $|W_H(j2\pi/T)|=\tfrac12|W_H(0)|$.}
+\pic{task23_derivation.png}{Hand derivation of the Hann window's half-peak width.}
+
+\pic{task23_windows.png}{C4, $N=1024$: rectangular and Hann spectra in dB, padded to $64N$, from 150 to 400 Hz.}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{|c|c|c|}
+\hline
+Window & $-6$ dB width (Hz) & Highest sidelobe (dB) \\
+\hline
+Rectangular & & \\ \hline
+Hann & & \\ \hline
+\end{tabular}
+\end{center}
+\textbf{Does the Hann width match $2/T$ Hz? Show your comparison:} \fillin
+
+\pic{task23_weak_tone.png}{C4 plus weak D4, $N=2048$: both windows in dB, padded to $16N$, from 200 to 350 Hz.}
+
+\textbf{Which window makes D4 visible, and at what level?} \fillin
+
+\textbf{Explain using the sidelobe levels in the table:} \fillin
+
+\textbf{Why did Lab 5's \texttt{plot\_spectrum} use a Hann window?} \fillin
+
+\newpage
+\subsection*{AI Exploration: Spectrum Explorer}
+% Submit the interactive Python code separately.
+% Check the window definition, analytic-curve agreement, and 264 Hz bin count
+% before using the explorer. Predict each result before moving the sliders.
+
+\textbf{Leakage}
+
+Prediction before using the sliders: \fillin
+
+Reproduced Task 2.1 bin counts: 264 Hz: \fillin; 261.63 Hz: \fillin.
+
+Between 256 and 272 Hz, where is the bin count smallest and largest? \fillin
+
+\textbf{Main lobe}
+
+Prediction before using the sliders: \fillin
+
+For several values of $N$, does the Hann $-6$ dB width stay at $2/T$? \fillin
+
+\textbf{Resolution}
+
+Prediction before using the sliders: \fillin
+
+Do the explorer results agree with your Task 2.2 table, including $N=256$ with increased padding? \fillin
+
+With equal E4 and F4 levels and $\phi=0$, first $N$ where two peaks separate:
+
+Rectangular window: \fillin. \qquad Hann window: \fillin.
+
+% A few screenshots are enough. Replace the captions with your settings
+% and the finding each screenshot illustrates.
+\pic{explorer_leakage.png}{Explorer screenshot: leakage. Settings and finding: \fillin}
+\pic{explorer_width.png}{Explorer screenshot: main-lobe width. Settings and finding: \fillin}
+\pic{explorer_resolution.png}{Explorer screenshot: resolution. Settings and finding: \fillin}
+
+\newpage
+\section*{Part 3: Filtering with the FFT}
+\subsection*{Task 3.1: Low-Pass Filtering the Chirp}
+\textbf{Predictions before filtering}
+
+Calculate the time $t_c$ when the chirp reaches 1000 Hz: \fillin
+
+Predicted filtered spectrum $|Y[k]|$: \fillin
+
+Predicted waveform $y(t)$: \fillin
+
+\pic{task31_spectra.png}{Original and low-pass filtered chirp spectra on the same axes, for $f\geq0$.}
+\pic{task31_waveform.png}{Filtered chirp $y(t)$ with a vertical line at the predicted $t_c$.}
+
+\textbf{Largest magnitude of the imaginary part with the correct filter:} \fillin
+
+\textbf{What happens near $t_c$? Does the output stop suddenly?} \fillin
+
+\textbf{Original and filtered chirp audio filenames:} \fillin
+
+\textbf{When negative frequencies are left unfiltered}
+
+Largest magnitude of the imaginary part: \fillin
+
+Why is it no longer close to zero? Discuss conjugate symmetry: \fillin
+
+\newpage
+\subsection*{Task 3.2: Removing Power-Line Hum}
+\pic{task32_noisy_spectrum.png}{Noisy Twinkle: one-sided spectrum from 0 to 600 Hz.}
+
+\textbf{Three hum frequencies:} \fillin\ Hz.
+
+\textbf{Lowest melody frequency:} \fillin\ Hz.
+
+\textbf{Explain why a high-pass cutoff between the highest hum frequency and lowest melody frequency removes the hum while keeping the melody components:}
+\fillin
+
+\pic{task32_filtered_spectrum.png}{Twinkle after the 200 Hz high-pass filter: one-sided spectrum from 0 to 600 Hz.}
+
+\textbf{Filtered Twinkle audio filename:} \fillin
+
+\section*{Conclusion}
+% Summarize what you did and your main takeaways. Briefly cover the FFT,
+% record length versus padding, the window trade-off, and filtering.
+\fillin
+
+\end{document}

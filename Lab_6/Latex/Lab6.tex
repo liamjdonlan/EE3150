@@ -51,7 +51,7 @@ Date: \fillin
 For the first 4096 samples of Twinkle, the direct DFT matches \texttt{np.fft.fft} within rounding error. The \texttt{np.allclose} check returns \texttt{True}.
 
 \textbf{Prediction:}
-I predict peaks at $\pm440$ Hz and its harmonics through $\pm3960$ Hz, with heights $1/(2m)$ for harmonic $m$. The one-second record contains 440 complete periods, so these peaks should land exactly on FFT bins and all other bins should be zero.
+We predict peaks at $\pm440$ Hz and its harmonics through $\pm3960$ Hz, with heights $1/(2m)$ for harmonic $m$. The one-second record contains 440 complete periods, so these peaks should land exactly on FFT bins and all other bins should be zero.
 
 \textbf{A4 spectrum results:}
 
@@ -106,9 +106,9 @@ $5.84\times10^{-16}$, which is also rounding error, so the recovered signal is e
 
 \textbf{Predictions using the zeros of Equation (6):}
 
-$f_0=264$ Hz: I expect one positive-frequency bin because 264 Hz falls exactly on the 8 Hz bin grid. There is a matching negative-frequency peak, and all remaining bins fall on zeros of the shifted window transforms from Equation (6).
+$f_0=264$ Hz: We expect one positive-frequency bin because 264 Hz falls exactly on the 8 Hz bin grid. There is a matching negative-frequency peak, and all remaining bins fall on zeros of the shifted window transforms from Equation (6).
 
-$f_0=261.63$ Hz: I expect the spectrum to spread across many bins because 261.63 Hz falls between bins. The other bins no longer line up with the window-transform zeros, causing leakage.
+$f_0=261.63$ Hz: We expect the spectrum to spread across many bins because 261.63 Hz falls between bins. The other bins no longer line up with the window-transform zeros, causing leakage.
 
 \begin{figure}[H]
     \centering
@@ -257,11 +257,18 @@ Rectangular window: \fillin. \qquad Hann window: \fillin.
 \subsection*{Task 3.1: Low-Pass Filtering the Chirp}
 \textbf{Predictions before filtering}
 
-Calculate the time $t_c$ when the chirp reaches 1000 Hz: \fillin
+Calculate the time $t_c$ when the chirp reaches 1000 Hz:
+The frequency increases at 900 Hz/s, so
+$t_c=(1000-200)/900\approx0.889$ s.
 
-Predicted filtered spectrum $|Y[k]|$: \fillin
+Predicted filtered spectrum $|Y[k]|$:
+We expect it to match the original spectrum for
+$|f|\leq1000$ Hz and be zero for $|f|>1000$ Hz.
 
-Predicted waveform $y(t)$: \fillin
+Predicted waveform $y(t)$:
+We expect the output to look like the original chirp before
+about 0.889 s and become much weaker afterward as the
+frequency goes above the cutoff.
 
 \begin{figure}[H]
     \centering
@@ -277,34 +284,66 @@ Predicted waveform $y(t)$: \fillin
     $t_c\approx0.889$ s.}
 \end{figure}
 
+\textbf{Largest magnitude of the imaginary part with the correct filter:}
+Approximately $4.51\times10^{-16}$.
+This is essentially zero and comes from python using floating point decimals so the imaginary part is approximately zero.
 
-\textbf{Largest magnitude of the imaginary part with the correct filter:} \fillin
 
-\textbf{What happens near $t_c$? Does the output stop suddenly?} \fillin
+\textbf{What happens near $t_c$? Does the output stop suddenly?}
+The amplitude drops near $t_c$, but small oscillations continue
+afterward. This ringing comes from the ideal filter's oscillating
+impulse response, so the output does not stop suddenly.
 
-\textbf{Original and filtered chirp audio filenames:} \fillin
+\textbf{Listening comparison:}
+The filtered chirp rises in pitch and fades out at .9s which was expected, and the audio now has faint ringing instead of continuing up to high frequencies like the original signal.
+
+\textbf{Original and filtered chirp audio filenames:}
+\texttt{original\_chirp.wav} and \texttt{filtered\_chirp.wav}.
 
 \textbf{When negative frequencies are left unfiltered}
 
-Largest magnitude of the imaginary part: \fillin
+Largest magnitude of the imaginary part:
+Approximately $0.560$.
 
-Why is it no longer close to zero? Discuss conjugate symmetry: \fillin
+Why is it no longer close to zero? Discuss conjugate symmetry:
+The positive frequencies above 1000 Hz are removed, but their
+negative-frequency partners remain, so
+$Y_2(-j\omega)\neq Y_2(j\omega)^*$.
+This breaks conjugate symmetry, making the inverse FFT complex
+with an imaginary part that is much larger than rounding error.
 
 \newpage
 \subsection*{Task 3.2: Removing Power-Line Hum}
-\pic{task32_noisy_spectrum.png}{Noisy Twinkle: one-sided spectrum from 0 to 600 Hz.}
 
-\textbf{Three hum frequencies:} \fillin\ Hz.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Lab_6/part3/task32_noisy_spectrum.png}
+    \caption{One-sided spectrum of noisy Twinkle from 0 to 600 Hz.}
+\end{figure}
 
-\textbf{Lowest melody frequency:} \fillin\ Hz.
+\textbf{Three hum frequencies:}
+60 Hz, 120 Hz, and 180 Hz.
 
-\textbf{Explain why a high-pass cutoff between the highest hum frequency and lowest melody frequency removes the hum while keeping the melody components:}
-\fillin
+\textbf{Lowest melody frequency:}
+C4 at 261.63 Hz.
 
-\pic{task32_filtered_spectrum.png}{Twinkle after the 200 Hz high-pass filter: one-sided spectrum from 0 to 600 Hz.}
+\textbf{Why does a high-pass filter remove the hum and keep the melody?}
+For single-frequency melody components, a cutoff between 180 Hz and 261.63 Hz removes all three hum tones while keeping the melody fundamentals and harmonics, so 200 Hz works. The actual notes have envelopes and finite durations, which spread a little energy below 200 Hz; the filter removes that small part too.
 
-\textbf{Filtered Twinkle audio filename:} \fillin
+\textbf{Filter used:}
+An ideal high-pass filter with $f_c=200$ Hz was applied to both positive and negative frequencies.
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Lab_6/part3/task32_filtered_spectrum.png}
+    \caption{One-sided spectrum after the 200 Hz high-pass filter, from 0 to 600 Hz.}
+\end{figure}
+
+\textbf{Filtered spectrum:}
+The peaks at 60, 120, and 180 Hz are removed, while the main melody peaks keep their original heights. C4 stays at about 1000 in both spectra, confirming that the passband components were unchanged.
+
+\textbf{Listening comparison:}
+The hum is no longer noticeable after filtering, and the melody sounds the same as it did.
 \section*{Conclusion}
 % Summarize what you did and your main takeaways. Briefly cover the FFT,
 % record length versus padding, the window trade-off, and filtering.

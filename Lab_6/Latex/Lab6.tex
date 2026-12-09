@@ -13,7 +13,7 @@
   \noindent\begin{minipage}{\linewidth}
   \centering
   \IfFileExists{#1}{%
-    \includegraphics[width=0.94\linewidth,height=2.6in,keepaspectratio]{#1}%
+    \includegraphics[width=0.94\linewidth,height=2.3in,keepaspectratio]{#1}%
   }{%
     \fbox{\parbox[c][0.85in][c]{0.90\linewidth}{\centering
     Upload \texttt{\detokenize{#1}} here.}}%
@@ -41,7 +41,7 @@ Date: \fillin
 \textbf{Derive Equation (2) from the sampled record.}
 \pic{task11_derivation.png}{Hand derivation of Equation (2).}
 
-\textbf{Show that the spectrum repeats every $\omega_s$.}
+\textbf{Show that the spectrum repeats every $\omega_s$.}\nopagebreak
 \pic{task11_periodicity.png}{Hand proof of periodicity.}
 
 \newpage
@@ -53,26 +53,44 @@ For the first 4096 samples of Twinkle, the direct DFT matches \texttt{np.fft.fft
 \textbf{Prediction:}
 We predict peaks at $\pm440$ Hz and its harmonics through $\pm3960$ Hz, with heights $1/(2m)$ for harmonic $m$. The one-second record contains 440 complete periods, so these peaks should land exactly on FFT bins and all other bins should be zero.
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{task12_prediction_bins.png}
+    \caption{Hand prediction for the A4 note: (i) nonzero bins $k=mP$ and $k=N-mP$, and (ii) their frequencies in Hz.}
+    \label{fig:1.2-prediction-bins}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth]{task12_prediction_mag.png}
+    \caption{Hand prediction for the A4 note: (iii) $|X[k]|/N=P/(2k)$ for $k=mP$ and $P/(2(N-k))$ for $k=N-mP$.}
+    \label{fig:1.2-prediction-mag}
+\end{figure}
+
 \textbf{A4 spectrum results:}
 
 \begin{center}
 \renewcommand{\arraystretch}{1.4}
-\begin{tabular}{|c|c|c|c|c|}
+\small
+\begin{tabular}{|c|c|c|c||c|c|c|}
 \hline
-Harmonic & Positive bin $k$ & Negative bin $k$
-& Frequencies (Hz) & $|X[k]|/N$ \\
+ & \multicolumn{3}{c||}{Positive frequencies} & \multicolumn{3}{c|}{Negative frequencies} \\
 \hline
-1 & 440  & 7752 & $\pm 440$  & $1/2$  \\ \hline
-2 & 880  & 7312 & $\pm 880$  & $1/4$  \\ \hline
-3 & 1320 & 6872 & $\pm 1320$ & $1/6$  \\ \hline
-4 & 1760 & 6432 & $\pm 1760$ & $1/8$  \\ \hline
-5 & 2200 & 5992 & $\pm 2200$ & $1/10$ \\ \hline
-6 & 2640 & 5552 & $\pm 2640$ & $1/12$ \\ \hline
-7 & 3080 & 5112 & $\pm 3080$ & $1/14$ \\ \hline
-8 & 3520 & 4672 & $\pm 3520$ & $1/16$ \\ \hline
-9 & 3960 & 4232 & $\pm 3960$ & $1/18$ \\ \hline
+\rule[-2.2ex]{0pt}{6ex}$m$ & $k=mP$ & $f_k=k$ (Hz) & $\dfrac{|X[k]|}{N}=\dfrac{P}{2k}$
+& $k=N-mP$ & $f_k=k-N$ (Hz) & $\dfrac{|X[k]|}{N}=\dfrac{P}{2(N-k)}$ \\
+\hline
+1 & 440 & $440$ & $1/2$ & 7752 & $-440$ & $1/2$ \\ \hline
+2 & 880 & $880$ & $1/4$ & 7312 & $-880$ & $1/4$ \\ \hline
+3 & 1320 & $1320$ & $1/6$ & 6872 & $-1320$ & $1/6$ \\ \hline
+4 & 1760 & $1760$ & $1/8$ & 6432 & $-1760$ & $1/8$ \\ \hline
+5 & 2200 & $2200$ & $1/10$ & 5992 & $-2200$ & $1/10$ \\ \hline
+6 & 2640 & $2640$ & $1/12$ & 5552 & $-2640$ & $1/12$ \\ \hline
+7 & 3080 & $3080$ & $1/14$ & 5112 & $-3080$ & $1/14$ \\ \hline
+8 & 3520 & $3520$ & $1/16$ & 4672 & $-3520$ & $1/16$ \\ \hline
+9 & 3960 & $3960$ & $1/18$ & 4232 & $-3960$ & $1/18$ \\ \hline
 \end{tabular}
 \end{center}
+With $P=440$ and $N=8192$, both formulas reduce to $|X[k]|/N=1/(2m)=|a_{\pm m}|$, and $X[0]=Na_0=0$.
 
 The remaining bins are ideally zero. Harmonics 10 and above are skipped because they exceed half the sampling rate.
 
@@ -102,7 +120,12 @@ $5.84\times10^{-16}$, which is also rounding error, so the recovered signal is e
 \subsection*{Task 2.1: Leakage and Zero Padding}
 
 \textbf{Derive Equation (7) using the multiplication property.}
-\pic{task21_derivation.png}{Hand derivation of Equation (7).}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{task21_derivation.png}
+    \caption{Hand derivation of Equation (7) using the multiplication property.}
+    \label{fig:2.1-derivation}
+\end{figure}
 
 \textbf{Predictions using the zeros of Equation (6):}
 
@@ -177,12 +200,14 @@ Padding samples the existing spectrum more closely, which helps locate the singl
 \newpage
 \subsection*{Task 2.3: Windowing}
 
-\textbf{Hand derivation using Equation (8):} \textbf{FILLLMEOINNF FILL ME IN}
+\textbf{Hand derivation using Equation (8):}
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.9\linewidth]{Hand derivation.png}
-    \caption{Hands}
+    \includegraphics[width=0.9\linewidth]{task23_derivation.png}
+    \caption{Evaluating Equation (8) at $\omega=2\pi/T$ and $\omega=0$, showing $|W_H(j2\pi/T)|=\frac{1}{2}|W_H(j0)|$.}
+    \label{fig:2.3-derivation}
 \end{figure}
+Since $20\log_{10}(1/2)\approx-6$ dB and the main lobe is symmetric, the $-6$ dB points are at $\omega=\pm2\pi/T$. The $-6$ dB width is therefore $4\pi/T$ rad/s, or $2/T$ Hz.
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.9\linewidth]{Lab_6/Part2/task2.3_window.png}
@@ -344,6 +369,89 @@ The peaks at 60, 120, and 180 Hz are removed, while the main melody peaks keep t
 
 \textbf{Listening comparison:}
 The hum is no longer noticeable after filtering, and the melody sounds the same as it did.
+
+\section*{Part 4: The spectrogram}
+\subsection{Task 4.1: Reading a spectrogram}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{Lab_6/Latex/chirp_spectrogram.png}
+    \caption{Chirp Spectrogram}
+    \label{fig:chirp-spectrogram}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{Lab_6/Latex/flipped_chirp_spectrogram.png}
+    \caption{Flipped Chirp Spectrogram}
+    \label{fig:flipped-chirp-spectrogram}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{Lab_6/Latex/chirp_fft_magnitude.png}
+    \caption{Chirp FFT Magnitude Graph}
+    \label{fig:chirp-fft-magnitude}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{Lab_6/Latex/flipped_chirp_fft_magnitude.png}
+    \caption{Flipped Chirp FFT Magnitude Graph}
+    \label{fig:flipped-chirp-fft-magnitude}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{Lab_6/Latex/y_lp_spectrogram.png}
+    \caption{$y_{\mathrm{lp}}$ Spectrogram Graph}
+    \label{fig:y-lp-spectrogram}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{Lab_6/Latex/noisy_twinkle_spectrogram.png}
+    \caption{Noisy Twinkle Spectrogram Graph}
+    \label{fig:noisy-twinkle-spectrogram}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{Lab_6/Latex/filtered_twinkle_spectrogram.png}
+    \caption{Filtered Twinkle Spectrogram Graph}
+    \label{fig:filtered-twinkle-spectrogram}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{Lab_6/Latex/chirp_spectrogram_L_64.png}
+    \caption{Chirp Spectrogram, $L = 64$}
+    \label{fig:chirp-spectrogram-L-64}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{Lab_6/Latex/chirp_spectrogram_L_512.png}
+    \caption{Chirp Spectrogram, $L = 512$}
+    \label{fig:chirp-spectrogram-L-512}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{Lab_6/Latex/chirp_spectrogram_L_4096.png}
+    \caption{Chirp Spectrogram, $L = 4096$}
+    \label{fig:chirp-spectrogram-L-4096}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{Lab_6/Latex/twinkle_spectrogram_L_512.png}
+    \caption{Twinkle Spectrogram, $L = 512$}
+    \label{fig:twinkle-spectrogram-L-512}
+\end{figure}
+
+
+
+
 \section*{Conclusion}
 % Summarize what you did and your main takeaways. Briefly cover the FFT,
 % record length versus padding, the window trade-off, and filtering.

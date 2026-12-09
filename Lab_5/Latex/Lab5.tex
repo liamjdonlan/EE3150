@@ -1,6 +1,6 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,graphicx,float,booktabs,listings,fancyhdr}
+\usepackage{amsmath,graphicx,float,booktabs,listings,fancyhdr, minted}
 \usepackage{xcolor}
 \usepackage[hidelinks]{hyperref}
 \newcommand{\remaining}[1]{\par\noindent\textcolor{red}{Still needed: #1}\par}
@@ -41,7 +41,14 @@ The objective of this lab was to send two audio messages over one channel and re
 \subsection{Task 1.1: Band-Limit the Two Clips}
 
 \subsubsection{Code}
-\begin{lstlisting}
+\begin{minted}[
+  linenos,
+  fontsize=\small,
+  bgcolor=gray!10,
+  breaklines,
+  tabsize=4,
+  style=friendly
+]{python}
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
@@ -105,7 +112,7 @@ plot_spectrum(m1, fs, 8000, "Clip 1 Band-Limited Spectrum")
 plot_spectrum(m2, fs, 8000, "Clip 2 Band-Limited Spectrum")
 save_audio("band-limited_clip1.wav", m1)
 save_audio("band-limited_clip2.wav", m2)
-\end{lstlisting}
+\end{minted}
 
 \subsubsection{Raw Spectra and Frequency Ranges}
 
@@ -179,12 +186,19 @@ The carriers are 6000 Hz apart, each modulated channel is 4000 Hz wide, and the 
 \end{figure}
 
 \subsubsection{Code}
-\begin{lstlisting}
+\begin{minted}[
+  linenos,
+  fontsize=\small,
+  bgcolor=gray!10,
+  breaklines,
+  tabsize=4,
+  style=friendly
+]{python}
 c1 = np.cos(2 * np.pi * f1 * t)
 c2 = np.cos(2 * np.pi * f2 * t)
 x = m1 * c1 + m2 * c2
 plot_spectrum(x, fs, 20000, "Transmitted Signal x(t) Spectrum")
-\end{lstlisting}
+\end{minted}
 
 \subsubsection{Transmitted Spectrum and Comparison with Predicted Bands}
 
@@ -247,10 +261,17 @@ The lowest unwanted frequency is 4000 Hz, and the higher-frequency bands also ha
 \end{figure}
 
 \subsubsection{Code}
-\begin{lstlisting}
+\begin{minted}[
+  linenos,
+  fontsize=\small,
+  bgcolor=gray!10,
+  breaklines,
+  tabsize=4,
+  style=friendly
+]{python}
 r1 = x * np.cos(2 * np.pi * f1 * t)
 plot_spectrum(r1, fs, 20000, "Demodulated Channel 1 Spectrum")
-\end{lstlisting}
+\end{minted}
 
 \subsubsection{Demodulated Spectrum and Verification of the Four Bands}
 
@@ -291,7 +312,14 @@ The ideal reconstruction gives $\hat m_1(t)=m_1(t)$, retaining the message band 
 \end{figure}
 
 \subsubsection{Code for Recovering Both Channels}
-\begin{lstlisting}
+\begin{minted}[
+  linenos,
+  fontsize=\small,
+  bgcolor=gray!10,
+  breaklines,
+  tabsize=4,
+  style=friendly
+]{python}
 r2 = x * np.cos(2 * np.pi * f2 * t)
 m1hat = 2 * ideal_lowpass(r1, fs, W)
 m2hat = 2 * ideal_lowpass(r2, fs, W)
@@ -309,7 +337,7 @@ plt.legend()
 plt.tight_layout()
 plt.savefig("m1_and_m1hat_Waveforms.png")
 plt.close()
-\end{lstlisting}
+\end{minted}
 
 \subsubsection{20 ms Overlay of Original and Recovered Channel 1}
 \begin{figure}[H]
@@ -340,7 +368,14 @@ The wanted message extends to 2000 Hz, while the nearest unwanted band starts at
 \end{figure}
 
 \subsubsection{Code}
-\begin{lstlisting}
+\begin{minted}[
+  linenos,
+  fontsize=\small,
+  bgcolor=gray!10,
+  breaklines,
+  tabsize=4,
+  style=friendly
+]{python}
 rms_m1 = float(np.sqrt(np.mean(m1 ** 2)))
 phase_rows = []
 for phi in [0, 30, 60, 90]:
@@ -351,7 +386,7 @@ for phi in [0, 30, 60, 90]:
     predicted = rms_m1 * abs(np.cos(phi_rad))
     phase_rows.append((phi, np.cos(phi_rad), rms_y1, predicted))
     print(phi, rms_y1, predicted)
-\end{lstlisting}
+\end{minted}
 
 \subsubsection{RMS Table Compared with \(\cos\phi\)}
 
@@ -411,7 +446,14 @@ The ideal filter passes the message band unchanged and removes frequencies above
 At the transmitter, the RC filter leaves spectral tails above 2000 Hz, so the shifted message spectra overlap. At the receiver, the RC filter only partly rejects the unwanted channel-2 band. Some channel-2 content therefore remains in the channel-1 recovery.
 
 \subsubsection{Code for the RC Impulse Response and Both Transmit and Receive Filters}
-\begin{lstlisting}
+\begin{minted}[
+  linenos,
+  fontsize=\small,
+  bgcolor=gray!10,
+  breaklines,
+  tabsize=4,
+  style=friendly
+]{python}
 R1, C1 = 10e3, 10e-9
 R2, C2 = 4.7e3, 10e-9
 tau1 = R1 * C1
@@ -473,7 +515,7 @@ plot_spectrum(m1hat, fs, 8000, "Clip 1 Reconstructed Spectrum")
 plot_spectrum(m2hat, fs, 8000, "Clip 2 Reconstructed Spectrum")
 plot_spectrum(m1RChat, fs, 8000, "Clip 1 RC Reconstructed Spectrum")
 plot_spectrum(m2RChat, fs, 8000, "Clip 2 RC Reconstructed Spectrum")
-\end{lstlisting}
+\end{minted}
 
 \subsubsection{Listening Comparison with Both Ideal Recoveries and Channel 1 Intelligibility}
 
@@ -532,7 +574,14 @@ The first unwanted copy is centered at $2f_c$, so its lowest frequency is $2f_c 
 
 \subsubsection{Code}
 The code below reuses \texttt{plot\_spectrum}, \texttt{ideal\_lowpass}, \texttt{save\_audio}, and the band-limited, normalized \texttt{m1} from Task 1.1.
-\begin{lstlisting}
+\begin{minted}[
+  linenos,
+  fontsize=\small,
+  bgcolor=gray!10,
+  breaklines,
+  tabsize=4,
+  style=friendly
+]{python}
 fc = 6000
 mu = 0.7
 
@@ -565,7 +614,7 @@ rect = rect - np.mean(rect)                # remove DC offset
 rect = rect / np.max(np.abs(rect))         # normalize
 plot_spectrum(rect, fs, 20000, "Recovered Rectified Signal Spectrum")
 save_audio("recovered_rectified.wav", rect)
-\end{lstlisting}
+\end{minted}
 
 \subsubsection{Envelope and Transmitted Signal}
 

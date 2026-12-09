@@ -166,22 +166,21 @@ plt.show()
 plot_spectrogram(y_hp, 512, 128, 4096, fs/2, "Filtered Twinkle Spectrogram Graph")
 
 # 4.3
-plot_spectrogram(chirp, 512, 64, 4096, fs/2, "Chirp Spectrogram L = 64")
+plot_spectrogram(chirp, 64, 16, 4096, fs/2, "Chirp Spectrogram L = 64")
 
 plt.show()
 
-plot_spectrogram(chirp, 512, 512, 4096, fs/2, "Chirp Spectrogram L = 512")
+plot_spectrogram(chirp, 512, 128, 4096, fs/2, "Chirp Spectrogram L = 512")
 
 plt.show()
 
-plot_spectrogram(chirp, 512, 4096, 4096, fs/2, "Chirp Spectrogram L = 4096")
+plot_spectrogram(chirp, 4096, 1024, 4096, fs/2, "Chirp Spectrogram L = 4096")
 
 plt.show()
 
-plot_spectrogram(twinkle, 512, 512, 4096, fs/2, "Twinkle Spectrogram L = 512")
+plot_spectrogram(twinkle, 512, 128, 4096, fs/2, "Twinkle Spectrogram L = 512")
 
-plt.show()
 
-plot_spectrogram(twinkle, 512, 4096, 4096, fs/2, "Twinkle Spectrogram L = 4096")
+plot_spectrogram(twinkle, 4096, 1024, 4096, fs/2, "Twinkle Spectrogram L = 4096")
 
 plt.show()

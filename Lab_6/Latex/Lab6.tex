@@ -29,12 +29,15 @@
 Sampling, the FFT, and the Spectrogram\\[4pt]
 Liam Donlan, Colden Briggs, Eben Radocchia
 
-Date: \fillin
+Date: 12/9/26
 \end{center}
 
 \section*{Introduction}
-% State the objective of the lab in 2--3 simple sentences.
-\fillin
+The objective of this lab was to study how the FFT shows
+the frequency content of sampled signals. We compared
+record length, zero padding, and windowing, then filtered
+audio and used spectrograms to see how its frequencies
+changed over time.
 
 \section*{Part 1: Sampling and the FFT}
 \subsection*{Task 1.1: Hand Derivations}
@@ -371,7 +374,11 @@ The peaks at 60, 120, and 180 Hz are removed, while the main melody peaks keep t
 The hum is no longer noticeable after filtering, and the melody sounds the same as it did.
 
 \section*{Part 4: The spectrogram}
-\subsection{Task 4.1: Reading a spectrogram}
+\subsection*{Task 4.1: Reading a spectrogram}
+
+We used $L=512$, $H=128$, and $N_{\mathrm{fft}}=4096$.
+Each frame lasts 62.5 ms, with 2 Hz frequency bins and 15.625 ms between frame centers.
+
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.75\linewidth]{Lab_6/Latex/chirp_spectrogram.png}
@@ -379,12 +386,25 @@ The hum is no longer noticeable after filtering, and the melody sounds the same 
     \label{fig:chirp-spectrogram}
 \end{figure}
 
+\textbf{Ridge and instantaneous frequency:}
+The bright ridge rises from about 200 Hz to 2000 Hz, following $f_i(t)=200+900t$.
+This shows the chirp increasing in frequency over time.
+
+\textbf{Ridge width:}
+The ridge is about 37 Hz wide at half its peak near the middle of the recording,
+which is close to $2/T_w=32$ Hz.
+It is slightly wider because the chirp changes frequency during each frame.
+
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.75\linewidth]{Lab_6/Latex/flipped_chirp_spectrogram.png}
     \caption{Flipped Chirp Spectrogram}
     \label{fig:flipped-chirp-spectrogram}
 \end{figure}
+
+\textbf{Original and flipped chirps:}
+The original chirp rises in pitch, while the flipped chirp falls in pitch.
+The flipped ridge slopes downward, following $f_{\mathrm{end}}-\beta t=2000-900t$.
 
 \begin{figure}[H]
     \centering
@@ -400,12 +420,33 @@ The hum is no longer noticeable after filtering, and the melody sounds the same 
     \label{fig:flipped-chirp-fft-magnitude}
 \end{figure}
 
+\textbf{FFT magnitude comparison:}
+The original and flipped FFT magnitudes match within rounding error.
+For this real signal, time reversal and the delay from \texttt{np.flip}
+change the phase but preserve the magnitude.
+
+\textbf{Why can the spectrograms tell them apart?}
+The spectrogram shows an upward ridge for the original chirp and a downward ridge for the flipped chirp.
+The FFT magnitude shows the frequencies present but does not show their order in time.
+
+\subsection*{Task 4.2: Spectrograms of the Part 3 outputs}
+
+We again used $L=512$, $H=128$, and $N_{\mathrm{fft}}=4096$.
+
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.75\linewidth]{Lab_6/Latex/y_lp_spectrogram.png}
     \caption{$y_{\mathrm{lp}}$ Spectrogram Graph}
     \label{fig:y-lp-spectrogram}
 \end{figure}
+
+\textbf{Where does the ridge stop?}
+The rising ridge stops near 1000 Hz at about 0.89 s.
+This agrees with $t_c\approx0.889$ s from Task 3.1.
+
+\textbf{Faint horizontal line at 1000 Hz:}
+The faint line on both sides of $t_c$ is ringing from the ideal low-pass filter's oscillating impulse response.
+It explains why the filtered waveform does not stop suddenly at $t_c$.
 
 \begin{figure}[H]
     \centering
@@ -421,12 +462,43 @@ The hum is no longer noticeable after filtering, and the melody sounds the same 
     \label{fig:filtered-twinkle-spectrogram}
 \end{figure}
 
+\textbf{Hum before and after filtering:}
+The hum appears as horizontal lines at 60, 120, and 180 Hz because those frequencies stay constant throughout the recording.
+After filtering, those lines disappear while the melody's notes and harmonics remain.
+
+\textbf{First three notes:}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|c|c|c|}
+\hline
+Note & Approximate fundamental (Hz) & Approximate start time (s) \\
+\hline
+1 & 262 & 0.0 \\ \hline
+2 & 262 & 0.5 \\ \hline
+3 & 392 & 1.0 \\ \hline
+\end{tabular}
+\end{center}
+
+These match \texttt{song}: C4 at 261.63 Hz, C4 at 261.63 Hz, and G4 at 392 Hz,
+starting at 0, 0.5, and 1.0 s.
+The readings are approximate because the bins are 2 Hz apart and each frame covers 62.5 ms.
+
+\subsection*{Task 4.3: Choosing the frame length}
+
+We used $H=L/4$ and $N_{\mathrm{fft}}=4096$ for each frame length.
+
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.75\linewidth]{Lab_6/Latex/chirp_spectrogram_L_64.png}
     \caption{Chirp Spectrogram, $L = 64$}
     \label{fig:chirp-spectrogram-L-64}
 \end{figure}
+
+\textbf{$L=64$:}
+The ridge is wide in frequency but follows changes in time closely.
+The short window causes most of the spreading: its nominal width is 256 Hz,
+while the chirp changes by only about 7 Hz during a frame.
 
 \begin{figure}[H]
     \centering
@@ -435,12 +507,22 @@ The hum is no longer noticeable after filtering, and the melody sounds the same 
     \label{fig:chirp-spectrogram-L-512}
 \end{figure}
 
+\textbf{$L=512$:}
+This gives the narrowest ridge of the three cases while still showing the sweep clearly.
+The window's nominal width is 32 Hz and the frequency changes by about 56 Hz per frame,
+so both effects matter at this length.
+
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.75\linewidth]{Lab_6/Latex/chirp_spectrogram_L_4096.png}
     \caption{Chirp Spectrogram, $L = 4096$}
     \label{fig:chirp-spectrogram-L-4096}
 \end{figure}
+
+\textbf{$L=4096$:}
+The ridge spreads out again because the chirp changes by 450 Hz during each 0.5 s frame.
+This frequency change dominates the window's nominal 4 Hz width,
+so the long frame blurs the changing chirp even though it resolves steady tones well.
 
 \begin{figure}[H]
     \centering
@@ -449,12 +531,29 @@ The hum is no longer noticeable after filtering, and the melody sounds the same 
     \label{fig:twinkle-spectrogram-L-512}
 \end{figure}
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{Lab_6/Latex/twinkle_spectrogram_L_4096.png}
+    \caption{Twinkle Spectrogram, $L = 4096$}
+    \label{fig:twinkle-spectrogram-L-4096}
+\end{figure}
 
+\textbf{Twinkle comparison:}
+With $L=512$, note changes are clearer in time but the frequency ridges are thicker.
+With $L=4096$, the harmonics are sharper in frequency,
+but each frame can include parts of neighboring notes and blur their start and end times.
 
 
 \section*{Conclusion}
-% Summarize what you did and your main takeaways. Briefly cover the FFT,
-% record length versus padding, the window trade-off, and filtering.
-\fillin
+The direct DFT matched the FFT, and the inverse FFT
+recovered the original samples. Longer records separated
+nearby tones, while zero padding only gave a finer
+frequency grid. The Hann window reduced leakage and
+revealed the weak D4 tone, but widened the main peak.
+FFT filtering removed the chirp's frequencies above
+1000 Hz and the hum below 200 Hz. Spectrograms showed
+when frequencies occurred: short frames gave clearer
+timing, while long frames gave sharper frequencies
+for steady tones.
 
 \end{document}

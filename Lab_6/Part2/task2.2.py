@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 fs = 8192
 Ts = 1.0/fs
 
-N = 256                 # repeat with N = 512
+N = 512                # repeat with N = 512
 t = np.arange(N)*Ts
 
 fE4 = 329.63

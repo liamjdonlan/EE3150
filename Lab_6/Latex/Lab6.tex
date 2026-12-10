@@ -3,6 +3,10 @@
 \usepackage{amsmath,amssymb,graphicx,array}
 \usepackage{float}
 \usepackage[hidelinks]{hyperref}
+\usepackage{listings}
+\lstset{language=Python,basicstyle=\ttfamily\footnotesize,
+    breaklines=true,showstringspaces=false,keepspaces=true,
+    columns=fullflexible,tabsize=4,numbers=left,numberstyle=\tiny}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{6pt}
 
@@ -24,20 +28,19 @@
 
 \begin{document}
 
-\begin{center}
-{\Large Signals and Systems Lab 6}\\[4pt]
-Sampling, the FFT, and the Spectrogram\\[4pt]
-Liam Donlan, Colden Briggs, Eben Radocchia
-
-Date: 12/9/26
-\end{center}
-
+\begin{titlepage}
+    \vspace*{2cm}
+    \centering
+    {\huge Signals and Systems Lab 6\par}
+    \vspace{0.5cm}
+    {\Large Sampling, the FFT, and the Spectrogram\par}
+    \vspace{0.5cm}
+    {\large Liam Donlan, Colden Briggs, Eben Radocchia\par}
+    \vspace{0.3cm}
+    {\large December 9, 2026\par}
+\end{titlepage}
 \section*{Introduction}
-The objective of this lab was to study how the FFT shows
-the frequency content of sampled signals. We compared
-record length, zero padding, and windowing, then filtered
-audio and used spectrograms to see how its frequencies
-changed over time.
+The objective of this lab was to study how the FFT shows the frequency content of sampled signals. We compared record length, zero padding, and windowing, then filtered audio and used spectrograms to see how its frequencies changed over time.
 
 \section*{Part 1: Sampling and the FFT}
 \subsection*{Task 1.1: Hand Derivations}
@@ -246,99 +249,144 @@ In Lab 5, \texttt{plot\_spectrum} multiplied each finite audio clip by \texttt{n
 \clearpage
 \newpage
 \subsection*{AI Exploration: Spectrum Explorer}
-% Submit the interactive Python code separately.
-% Check the window definition, analytic-curve agreement, and 264 Hz bin count
-% before using the explorer. Predict each result before moving the sliders.
 
-\textbf{Leakage}
+\textbf{Code checks:}
+Before using the explorer, we checked the AI-written code. The Hann window is built as $0.5-0.5\cos(2\pi n/N)$ for $n=0,\ldots,N-1$, matching the definition in the manual rather than \texttt{np.hanning(N)}, which divides by $N-1$. With a single tone at $f_1=264$ Hz, $N=1024$, and the rectangular window, the explorer reports exactly 1 bin above 1\%, the same as Task 2.1. The full code is in the Appendix.
 
-Prediction before using the sliders: \fillin
+% ---------------------------------------------------------------
+\textbf{Leakage}\par\nopagebreak
+\textbf{Prediction before using the sliders:}
+With $N=1024$ and $f_s=8192$ Hz, the bin spacing is $f_s/N=8$ Hz. The bin count should be smallest when $f_0=8k$ Hz, because the bins then land on the peak of the main lobe and on the zeros of the shifted window transform. It should be largest when $f_0=(k+\tfrac{1}{2})\cdot8$ Hz, because the bins then land halfway down the sides of the main lobe and near the peaks of the sidelobes.
 
-Reproduced Task 2.1 bin counts: 264 Hz: \fillin; 261.63 Hz: \fillin.
+\textbf{Reproduced Task 2.1 bin counts:} 264 Hz: 1; 261.63 Hz: 63. Both match Task 2.1.
 
-Between 256 and 272 Hz, where is the bin count smallest and largest? \fillin
+\textbf{Between 256 and 272 Hz, where is the bin count smallest and largest?}
+The count is smallest (1 bin) at 256, 264, and 272 Hz, which are multiples of the 8 Hz bin spacing. It is largest at the midpoints 260 and 268 Hz; at 268 Hz the explorer reports 101 bins above 1\%. This agrees with the prediction.
 
-\textbf{Main lobe}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{spectrum_2.1_264Hz.png}
+    \caption{Leakage, rectangular window, $f_1=264$ Hz, $N=1024$, $N_{pad}/N=16$, second tone at $-80$ dB. The tone falls on a bin, so every other bin lands on a zero of the window transform: 1 bin above 1\%.}
+\end{figure}
 
-Prediction before using the sliders: \fillin
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{spectrum_2.1_261.63Hz.png}
+    \caption{Leakage, rectangular window, $f_1=261.63$ Hz, same settings. The tone falls between bins, so the bins sample the sidelobes: 63 bins above 1\%, matching Task 2.1.}
+\end{figure}
 
-For several values of $N$, does the Hann $-6$ dB width stay at $2/T$? \fillin
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{spectrum_leakage_268Hz.png}
+    \caption{Leakage, rectangular window, $f_1=268$ Hz, halfway between two bins. The bins land on the sides of the main lobe and near the sidelobe peaks, giving the largest count: 101 bins above 1\%.}
+\end{figure}
 
-\textbf{Resolution}
+% ---------------------------------------------------------------
+\textbf{Main lobe}\par\nopagebreak
+\textbf{Prediction before using the sliders:}
+From Equation (8), the Hann $-6$ dB width should stay at $2/T=2f_s/N$ Hz for every $N$, shrinking as $N$ grows.
 
-Prediction before using the sliders: \fillin
+\textbf{For several values of $N$, does the Hann $-6$ dB width stay at $2/T$?}
+Yes. At $N=1778$ the measured width is 9.21 Hz versus $2/T=9.21$ Hz, and at $N=3521$ it is 4.62 Hz versus $2/T=4.65$ Hz. The small differences come from measuring the width on the zero-padded frequency grid, which does not land exactly on the $-6$ dB points.
 
-Do the explorer results agree with your Task 2.2 table, including $N=256$ with increased padding? \fillin
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{spectrum_6dBw_N1778.png}
+    \caption{Main-lobe width, Hann window, $f_1=256$ Hz, $N=1778$, $N_{pad}/N=64$. Measured $-6$ dB width 9.21 Hz; $2/T=9.21$ Hz.}
+\end{figure}
 
-With equal E4 and F4 levels and $\phi=0$, first $N$ where two peaks separate:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{spectrum_6dBw_N3521.png}
+    \caption{Main-lobe width, Hann window, $f_1=256$ Hz, $N=3521$, $N_{pad}/N=64$. Measured $-6$ dB width 4.62 Hz; $2/T=4.65$ Hz. Doubling $N$ roughly halves the width.}
+\end{figure}
 
-Rectangular window: \fillin. \qquad Hann window: \fillin.
+% ---------------------------------------------------------------
+\textbf{Resolution}\par\nopagebreak
+\textbf{Prediction before using the sliders:}
+For the rectangular window, the tones should separate when $1/T=1/(NT_s)\approx\Delta f$, so
+\[
+N\approx\frac{1}{T_s\,\Delta f}=\frac{f_s}{\Delta f}=\frac{8192}{19.6}\approx418.
+\]
+The Hann main lobe is twice as wide, so it should need about twice the record length, $N\approx2f_s/\Delta f\approx836$.
 
-% A few screenshots are enough. Replace the captions with your settings
-% and the finding each screenshot illustrates.
-\pic{explorer_leakage.png}{Explorer screenshot: leakage. Settings and finding: \fillin}
-\pic{explorer_width.png}{Explorer screenshot: main-lobe width. Settings and finding: \fillin}
-\pic{explorer_resolution.png}{Explorer screenshot: resolution. Settings and finding: \fillin}
+\textbf{Do the explorer results agree with your Task 2.2 table, including $N=256$ with increased padding?}
+Yes. At $N=256$ the rectangular spectrum shows a single merged peak, even with $N_{pad}/N=64$, matching the Task 2.2 result that padding cannot separate the tones at $N=256$.
 
-\newpage
+\textbf{With equal E4 and F4 levels and $\phi=0$, first $N$ where two peaks separate:}
+
+Rectangular window: $N\approx300$. \qquad Hann window: $N\approx900$.
+
+The Hann result matches the $2/T$ prediction ($\Delta f\,T\approx2.15$ at $N=900$). The rectangular window separated earlier than the $1/T$ estimate. At the midpoint between the tones, the two window transforms differ in phase by $\pi\,\Delta f\,T$, so with $\phi=0$ they nearly cancel when $\Delta f\,T\approx1$. This digs a dip before the main lobes are narrow enough to separate on their own. For the rectangular window, this range overlaps its true resolution limit, so the separation that appears near $N=300$ persists as $N$ increases. For the Hann window, the same cancellation produced a temporary dip near $N=350$ that disappeared again as $N$ increased, and the peaks did not separate for good until $N\approx900$. This is why the $1/T$ and $2/T$ rules are approximate rather than exact thresholds.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{spectrum_resolution_N256.png}
+    \caption{Resolution, rectangular window, E4 and F4 ($\Delta f=19.6$ Hz), equal levels, $\phi=0$, $N=256$, $N_{pad}/N=64$. The tones form one merged peak; padding does not separate them.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{resolution_rectangular_300N.png}
+    \caption{Resolution, rectangular window, same tones, $N=300$, $N_{pad}/N=64$. Two peaks first appear, and the separation persists as $N$ increases.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{resolution_hann_350N.png}
+    \caption{Resolution, Hann window, same tones, $N=350$, $N_{pad}/N=64$. A temporary dip caused by phase cancellation ($\Delta f\,T\approx0.84$); it disappears as $N$ increases.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{resolution_hann_900N.png}
+    \caption{Resolution, Hann window, same tones, $N=900$, $N_{pad}/N=64$. The tones separate for good, consistent with the $2/T$ main-lobe width.}
+\end{figure}
 \section*{Part 3: Filtering with the FFT}
 \subsection*{Task 3.1: Low-Pass Filtering the Chirp}
 \textbf{Predictions before filtering}
 
-Calculate the time $t_c$ when the chirp reaches 1000 Hz:
-The frequency increases at 900 Hz/s, so
-$t_c=(1000-200)/900\approx0.889$ s.
+\textbf{Calculate the time $t_c$ when the chirp reaches 1000 Hz:}
+The frequency increases at 900 Hz/s, so $t_c=(1000-200)/900\approx0.889$ s.
 
-Predicted filtered spectrum $|Y[k]|$:
-We expect it to match the original spectrum for
-$|f|\leq1000$ Hz and be zero for $|f|>1000$ Hz.
+\textbf{Predicted filtered spectrum $|Y[k]|$:}
+We expect it to match the original spectrum for $|f|\leq1000$ Hz and be zero for $|f|>1000$ Hz.
 
-Predicted waveform $y(t)$:
-We expect the output to look like the original chirp before
-about 0.889 s and become much weaker afterward as the
-frequency goes above the cutoff.
+\textbf{Predicted waveform $y(t)$:}
+We expect the output to look like the original chirp before about 0.889 s and become much weaker afterward as the frequency goes above the cutoff.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.9\linewidth]{Lab_6/part3/task31_spectra.png.png}
-    \caption{Original and low-pass filtered chirp spectra
-    for $f\geq0$.}
+    \includegraphics[width=0.9\linewidth]{Lab_6/part3/task31_spectra.png}
+    \caption{Original and low-pass filtered chirp spectra for $f\geq0$.}
 \end{figure}
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.9\linewidth]{Lab_6/part3/task31_waveform.png}
-    \caption{Filtered chirp with a vertical line at
-    $t_c\approx0.889$ s.}
+    \caption{Filtered chirp with a vertical line at $t_c\approx0.889$ s.}
 \end{figure}
 
 \textbf{Largest magnitude of the imaginary part with the correct filter:}
-Approximately $4.51\times10^{-16}$.
-This is essentially zero and comes from python using floating point decimals so the imaginary part is approximately zero.
+Approximately $4.51\times10^{-16}$. This is essentially zero; it comes from floating-point rounding error in the FFT and inverse FFT.
 
 
 \textbf{What happens near $t_c$? Does the output stop suddenly?}
-The amplitude drops near $t_c$, but small oscillations continue
-afterward. This ringing comes from the ideal filter's oscillating
-impulse response, so the output does not stop suddenly.
+The amplitude drops near $t_c$, but small oscillations continue afterward. This ringing comes from the ideal filter's oscillating impulse response, so the output does not stop suddenly.
 
 \textbf{Listening comparison:}
-The filtered chirp rises in pitch and fades out at .9s which was expected, and the audio now has faint ringing instead of continuing up to high frequencies like the original signal.
+The filtered chirp rises in pitch and fades out at about 0.9 s, as expected, and the audio now has faint ringing instead of continuing up to high frequencies like the original signal.
 
 \textbf{Original and filtered chirp audio filenames:}
 \texttt{original\_chirp.wav} and \texttt{filtered\_chirp.wav}.
 
 \textbf{When negative frequencies are left unfiltered}
 
-Largest magnitude of the imaginary part:
+\textbf{Largest magnitude of the imaginary part:}
 Approximately $0.560$.
 
-Why is it no longer close to zero? Discuss conjugate symmetry:
-The positive frequencies above 1000 Hz are removed, but their
-negative-frequency partners remain, so
-$Y_2(-j\omega)\neq Y_2(j\omega)^*$.
-This breaks conjugate symmetry, making the inverse FFT complex
-with an imaginary part that is much larger than rounding error.
+\textbf{Why is it no longer close to zero? Discuss conjugate symmetry:}
+The positive frequencies above 1000 Hz are removed, but their negative-frequency partners remain, so $Y_2(-j\omega)\neq Y_2(j\omega)^*$. This breaks conjugate symmetry, making the inverse FFT complex with an imaginary part that is much larger than rounding error.
 
 \newpage
 \subsection*{Task 3.2: Removing Power-Line Hum}
@@ -376,58 +424,50 @@ The hum is no longer noticeable after filtering, and the melody sounds the same 
 \section*{Part 4: The spectrogram}
 \subsection*{Task 4.1: Reading a spectrogram}
 
-We used $L=512$, $H=128$, and $N_{\mathrm{fft}}=4096$.
-Each frame lasts 62.5 ms, with 2 Hz frequency bins and 15.625 ms between frame centers.
+We used $L=512$, $H=128$, and $N_{\mathrm{fft}}=4096$. Each frame lasts 62.5 ms, with 2 Hz frequency bins and 15.625 ms between frame centers.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.75\linewidth]{Lab_6/Latex/chirp_spectrogram.png}
-    \caption{Chirp Spectrogram}
+    \caption{Spectrogram of \texttt{chirp} ($L=512$, $H=128$, $N_{\mathrm{fft}}=4096$) with the instantaneous frequency $f_i(t)=f_{\mathrm{start}}+\beta t$ drawn as a white dashed line.}
     \label{fig:chirp-spectrogram}
 \end{figure}
 
 \textbf{Ridge and instantaneous frequency:}
-The bright ridge rises from about 200 Hz to 2000 Hz, following $f_i(t)=200+900t$.
-This shows the chirp increasing in frequency over time.
+The bright ridge rises from about 200 Hz to 2000 Hz, following $f_i(t)=200+900t$. This shows the chirp increasing in frequency over time.
 
 \textbf{Ridge width:}
-The ridge is about 37 Hz wide at half its peak near the middle of the recording,
-which is close to $2/T_w=32$ Hz.
-It is slightly wider because the chirp changes frequency during each frame.
+The ridge is about 37 Hz wide at half its peak near the middle of the recording, which is close to $2/T_w=32$ Hz. It is slightly wider because the chirp changes frequency during each frame.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.75\linewidth]{Lab_6/Latex/flipped_chirp_spectrogram.png}
-    \caption{Flipped Chirp Spectrogram}
+    \caption{Spectrogram of \texttt{chirp\_down} (same settings) with $f_{\mathrm{end}}-\beta t$ drawn as a white dashed line.}
     \label{fig:flipped-chirp-spectrogram}
 \end{figure}
 
 \textbf{Original and flipped chirps:}
-The original chirp rises in pitch, while the flipped chirp falls in pitch.
-The flipped ridge slopes downward, following $f_{\mathrm{end}}-\beta t=2000-900t$.
+The original chirp rises in pitch, while the flipped chirp falls in pitch. The flipped ridge slopes downward, following $f_{\mathrm{end}}-\beta t=2000-900t$.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.75\linewidth]{Lab_6/Latex/chirp_fft_magnitude.png}
-    \caption{Chirp FFT Magnitude Graph}
+    \caption{FFT magnitude $|X[k]|$ of \texttt{chirp} for $f\geq0$.}
     \label{fig:chirp-fft-magnitude}
 \end{figure}
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.75\linewidth]{Lab_6/Latex/flipped_chirp_fft_magnitude.png}
-    \caption{Flipped Chirp FFT Magnitude Graph}
+    \caption{FFT magnitude $|X[k]|$ of \texttt{chirp\_down} for $f\geq0$; it matches Figure~\ref{fig:chirp-fft-magnitude} within rounding error.}
     \label{fig:flipped-chirp-fft-magnitude}
 \end{figure}
 
 \textbf{FFT magnitude comparison:}
-The original and flipped FFT magnitudes match within rounding error.
-For this real signal, time reversal and the delay from \texttt{np.flip}
-change the phase but preserve the magnitude.
+The original and flipped FFT magnitudes match within rounding error. For this real signal, time reversal and the delay from \texttt{np.flip} change the phase but preserve the magnitude.
 
 \textbf{Why can the spectrograms tell them apart?}
-The spectrogram shows an upward ridge for the original chirp and a downward ridge for the flipped chirp.
-The FFT magnitude shows the frequencies present but does not show their order in time.
+The spectrogram shows an upward ridge for the original chirp and a downward ridge for the flipped chirp. The FFT magnitude shows the frequencies present but does not show their order in time.
 
 \subsection*{Task 4.2: Spectrograms of the Part 3 outputs}
 
@@ -436,35 +476,32 @@ We again used $L=512$, $H=128$, and $N_{\mathrm{fft}}=4096$.
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.75\linewidth]{Lab_6/Latex/y_lp_spectrogram.png}
-    \caption{$y_{\mathrm{lp}}$ Spectrogram Graph}
+    \caption{Spectrogram of the low-passed chirp $y_{\mathrm{lp}}$ ($L=512$, $H=128$, $N_{\mathrm{fft}}=4096$) with $f_i(t)$ (white dashed) and the 1000 Hz cutoff (red dotted). The ridge stops near $t_c\approx0.889$ s, and the faint line at 1000 Hz is the filter's ringing.}
     \label{fig:y-lp-spectrogram}
 \end{figure}
 
 \textbf{Where does the ridge stop?}
-The rising ridge stops near 1000 Hz at about 0.89 s.
-This agrees with $t_c\approx0.889$ s from Task 3.1.
+The rising ridge stops near 1000 Hz at about 0.89 s. This agrees with $t_c\approx0.889$ s from Task 3.1.
 
 \textbf{Faint horizontal line at 1000 Hz:}
-The faint line on both sides of $t_c$ is ringing from the ideal low-pass filter's oscillating impulse response.
-It explains why the filtered waveform does not stop suddenly at $t_c$.
+The faint line on both sides of $t_c$ is ringing from the ideal low-pass filter's oscillating impulse response. It explains why the filtered waveform does not stop suddenly at $t_c$.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.75\linewidth]{Lab_6/Latex/noisy_twinkle_spectrogram.png}
-    \caption{Noisy Twinkle Spectrogram Graph}
+    \caption{Spectrogram of \texttt{noisy\_twinkle} from 0 to 1000 Hz ($L=512$, $H=128$, $N_{\mathrm{fft}}=4096$). The hum appears as horizontal lines at 60, 120, and 180 Hz.}
     \label{fig:noisy-twinkle-spectrogram}
 \end{figure}
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.75\linewidth]{Lab_6/Latex/filtered_twinkle_spectrogram.png}
-    \caption{Filtered Twinkle Spectrogram Graph}
+    \caption{Spectrogram of the 200 Hz high-pass filtered Twinkle from 0 to 1000 Hz (same settings). The hum lines are gone.}
     \label{fig:filtered-twinkle-spectrogram}
 \end{figure}
 
 \textbf{Hum before and after filtering:}
-The hum appears as horizontal lines at 60, 120, and 180 Hz because those frequencies stay constant throughout the recording.
-After filtering, those lines disappear while the melody's notes and harmonics remain.
+The hum appears as horizontal lines at 60, 120, and 180 Hz because those frequencies stay constant throughout the recording. After filtering, those lines disappear while the melody's notes and harmonics remain.
 
 \textbf{First three notes:}
 
@@ -480,9 +517,7 @@ Note & Approximate fundamental (Hz) & Approximate start time (s) \\
 \end{tabular}
 \end{center}
 
-These match \texttt{song}: C4 at 261.63 Hz, C4 at 261.63 Hz, and G4 at 392 Hz,
-starting at 0, 0.5, and 1.0 s.
-The readings are approximate because the bins are 2 Hz apart and each frame covers 62.5 ms.
+These match \texttt{song}: C4 at 261.63 Hz, C4 at 261.63 Hz, and G4 at 392 Hz, starting at 0, 0.5, and 1.0 s. The readings are approximate because the bins are 2 Hz apart and each frame covers 62.5 ms.
 
 \subsection*{Task 4.3: Choosing the frame length}
 
@@ -491,69 +526,234 @@ We used $H=L/4$ and $N_{\mathrm{fft}}=4096$ for each frame length.
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.75\linewidth]{Lab_6/Latex/chirp_spectrogram_L_64.png}
-    \caption{Chirp Spectrogram, $L = 64$}
+    \caption{Spectrogram of \texttt{chirp} with $L=64$ ($H=16$, $N_{\mathrm{fft}}=4096$) and $f_i(t)$ dashed: the short frame spreads the ridge in frequency.}
     \label{fig:chirp-spectrogram-L-64}
 \end{figure}
 
 \textbf{$L=64$:}
-The ridge is wide in frequency but follows changes in time closely.
-The short window causes most of the spreading: its nominal width is 256 Hz,
-while the chirp changes by only about 7 Hz during a frame.
+The ridge is wide in frequency but follows changes in time closely. The short window causes most of the spreading: its nominal width is 256 Hz, while the chirp changes by only about 7 Hz during a frame.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.75\linewidth]{Lab_6/Latex/chirp_spectrogram_L_512.png}
-    \caption{Chirp Spectrogram, $L = 512$}
+    \caption{Spectrogram of \texttt{chirp} with $L=512$ ($H=128$, $N_{\mathrm{fft}}=4096$) and $f_i(t)$ dashed: the narrowest ridge of the three.}
     \label{fig:chirp-spectrogram-L-512}
 \end{figure}
 
 \textbf{$L=512$:}
-This gives the narrowest ridge of the three cases while still showing the sweep clearly.
-The window's nominal width is 32 Hz and the frequency changes by about 56 Hz per frame,
-so both effects matter at this length.
+This gives the narrowest ridge of the three cases while still showing the sweep clearly. The window's nominal width is 32 Hz and the frequency changes by about 56 Hz per frame, so both effects matter at this length.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.75\linewidth]{Lab_6/Latex/chirp_spectrogram_L_4096.png}
-    \caption{Chirp Spectrogram, $L = 4096$}
+    \caption{Spectrogram of \texttt{chirp} with $L=4096$ ($H=1024$, $N_{\mathrm{fft}}=4096$) and $f_i(t)$ dashed: the sweep within each frame spreads the ridge.}
     \label{fig:chirp-spectrogram-L-4096}
 \end{figure}
 
 \textbf{$L=4096$:}
-The ridge spreads out again because the chirp changes by 450 Hz during each 0.5 s frame.
-This frequency change dominates the window's nominal 4 Hz width,
-so the long frame blurs the changing chirp even though it resolves steady tones well.
+The ridge spreads out again because the chirp changes by 450 Hz during each 0.5 s frame. This frequency change dominates the window's nominal 4 Hz width, so the long frame blurs the changing chirp even though it resolves steady tones well.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.75\linewidth]{Lab_6/Latex/twinkle_spectrogram_L_512.png}
-    \caption{Twinkle Spectrogram, $L = 512$}
+    \caption{Spectrogram of \texttt{twinkle} with $L=512$ ($H=128$): sharp note timing, wider harmonic lines.}
     \label{fig:twinkle-spectrogram-L-512}
 \end{figure}
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.75\linewidth]{Lab_6/Latex/twinkle_spectrogram_L_4096.png}
-    \caption{Twinkle Spectrogram, $L = 4096$}
+    \caption{Spectrogram of \texttt{twinkle} with $L=4096$ ($H=1024$): narrow harmonic lines, blurred note boundaries.}
     \label{fig:twinkle-spectrogram-L-4096}
 \end{figure}
 
 \textbf{Twinkle comparison:}
-With $L=512$, note changes are clearer in time but the frequency ridges are thicker.
-With $L=4096$, the harmonics are sharper in frequency,
-but each frame can include parts of neighboring notes and blur their start and end times.
+With $L=512$, note changes are clearer in time but the frequency ridges are thicker. With $L=4096$, the harmonics are sharper in frequency, but each frame can include parts of neighboring notes and blur their start and end times.
 
 
 \section*{Conclusion}
-The direct DFT matched the FFT, and the inverse FFT
-recovered the original samples. Longer records separated
-nearby tones, while zero padding only gave a finer
-frequency grid. The Hann window reduced leakage and
-revealed the weak D4 tone, but widened the main peak.
-FFT filtering removed the chirp's frequencies above
-1000 Hz and the hum below 200 Hz. Spectrograms showed
-when frequencies occurred: short frames gave clearer
-timing, while long frames gave sharper frequencies
-for steady tones.
+The direct DFT matched the FFT, and the inverse FFT recovered the original samples. Longer records separated nearby tones, while zero padding only gave a finer frequency grid. The Hann window reduced leakage and revealed the weak D4 tone, but widened the main peak. FFT filtering removed the chirp's frequencies above 1000 Hz and the hum below 200 Hz. Spectrograms showed when frequencies occurred: short frames gave clearer timing, while long frames gave sharper frequencies for steady tones.
+
+
+\newpage
+\section*{Appendix: Spectrum Explorer Code}
+The interactive spectrum explorer used in the AI Exploration section. It plots the unpadded FFT, the zero-padded FFT, and the analytic transform from Equations (6)--(8), and updates the bin count, largest padded bin, and $-6$ dB width as the sliders move.
+
+\begin{lstlisting}
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.widgets import Slider, RadioButtons, TextBox
+
+# Spectrum explorer:
+# x(t) = cos(2*pi*f1*t) + a*cos(2*pi*(f1+df)*t + phi), N samples at fs.
+
+fs = 8192
+Ts = 1.0/fs
+
+fmin, fmax = 150, 450
+fd = np.linspace(fmin, fmax, 6001)      # fine grid for X_T (0.05 Hz spacing)
+
+
+def window_transform(f, T, window):
+    # W_T for the rectangular window, W_H for Hann, with u = wT/(2pi) = fT.
+    u = f*T
+    if window == "Hann":
+        core = 0.5*np.sinc(u) + 0.25*np.sinc(u - 1) + 0.25*np.sinc(u + 1)
+    else:
+        core = np.sinc(u)
+    return T*core*np.exp(-1j*np.pi*u)
+
+
+def analytic_XT(f, T, window, tones):
+    # One pair of window-transform copies per tone (amplitude A, freq f0, phase ph):
+    # A*cos(2*pi*f0*t + ph) -> (A/2)e^{j ph} W(f - f0) + (A/2)e^{-j ph} W(f + f0)
+    XT = np.zeros_like(f, dtype=complex)
+    for A, f0, ph in tones:
+        XT += 0.5*A*np.exp(1j*ph)*window_transform(f - f0, T, window)
+        XT += 0.5*A*np.exp(-1j*ph)*window_transform(f + f0, T, window)
+    return XT
+
+
+def to_dB(v):
+    return 20*np.log10(np.maximum(v, 1e-10))
+
+
+fig = plt.figure(figsize=(12, 8))
+ax = fig.add_axes([0.07, 0.42, 0.90, 0.53])
+l_mark, = ax.plot([], [], "o", ms=5, label=r"$T_s|X[k]|$, no padding")
+l_pad, = ax.plot([], [], "-", lw=1.2, label="zero-padded FFT")
+l_ana, = ax.plot([], [], "--", lw=1.2, label=r"analytic $|X_T(j2\pi f)|$")
+v1 = ax.axvline(0, ls="--", color="gray", lw=0.8)
+v2 = ax.axvline(0, ls="--", color="gray", lw=0.8)
+ax.set_xlim(fmin, fmax)
+ax.set_ylim(-100, 5)
+ax.set_xlabel("Frequency (Hz)")
+ax.set_ylabel("Magnitude (dB, re analytic peak)")
+ax.grid(alpha=0.3)
+ax.legend(loc="upper right")
+
+
+textboxes = []      # keep references so the widgets stay alive
+syncing = [False]   # guard against slider <-> text box feedback loops
+
+
+def make_slider(y, label, lo, hi, init, step, integer=False):
+    # Slider plus a text box on its right where an exact value can be typed.
+    # The text box accepts numbers or simple expressions such as pi/2 or 261.63+32.03.
+    sax = fig.add_axes([0.40, y, 0.45, 0.03])
+    s = Slider(sax, label, lo, hi, valinit=init, valstep=step)
+    s.valtext.set_visible(False)
+
+    tax = fig.add_axes([0.87, y, 0.09, 0.03])
+    fmt = (lambda v: f"{int(round(v))}") if integer else (lambda v: f"{v:.6g}")
+    tb = TextBox(tax, "", initial=fmt(init), textalignment="center")
+
+    def on_submit(text):
+        if syncing[0]:
+            return
+        try:
+            v = float(eval(text, {"__builtins__": {}}, {"pi": np.pi}))
+        except Exception:
+            v = s.val                     # bad entry: restore the current value
+        v = min(max(v, lo), hi)           # clip to the slider range
+        if integer:
+            v = int(round(v))
+        syncing[0] = True
+        tb.set_val(fmt(v))
+        syncing[0] = False
+        s.set_val(v)                      # exact value, not snapped to valstep
+
+    def on_slide(v):
+        if syncing[0]:
+            return
+        syncing[0] = True
+        tb.set_val(fmt(v))
+        syncing[0] = False
+
+    tb.on_submit(on_submit)
+    s.on_changed(on_slide)
+    textboxes.append(tb)
+    return s
+
+
+s_f1 = make_slider(0.31, r"$f_1$ (Hz)", 200, 350, 261.63, 0.01)
+s_df = make_slider(0.265, r"$\Delta f$ (Hz)", 0, 60, 32.03, 0.01)
+s_lev = make_slider(0.22, r"$20\log_{10}a$ (dB)", -80, 0, -40, 0.5)
+s_phi = make_slider(0.175, r"$\phi$ (rad)", 0, 2*np.pi, 0, 0.01)
+s_N = make_slider(0.13, r"$N$", 64, 4096, 1024, 1, integer=True)
+s_pad = make_slider(0.085, r"$N_{pad}/N$", 1, 64, 16, 1, integer=True)
+
+rax = fig.add_axes([0.02, 0.25, 0.12, 0.10])
+radio = RadioButtons(rax, ("Rectangular", "Hann"))
+rax.set_title("Window", fontsize=10)
+
+readout = fig.text(0.02, 0.21, "", va="top", family="monospace", fontsize=9)
+
+
+def update(_=None):
+    f1 = s_f1.val
+    f2 = f1 + s_df.val
+    a = 10**(s_lev.val/20)
+    phi = s_phi.val
+    N = int(s_N.val)
+    Npad = int(s_pad.val)*N
+    window = radio.value_selected
+    T = N*Ts
+
+    n = np.arange(N)
+    t = n*Ts
+    x = np.cos(2*np.pi*f1*t) + a*np.cos(2*np.pi*f2*t + phi)
+    if window == "Hann":
+        x = x*(0.5 - 0.5*np.cos(2*np.pi*n/N))
+
+    # FFT without padding
+    X = np.fft.fft(x)
+    f = np.fft.fftfreq(N, Ts)
+    # Zero-padded FFT, nonnegative frequencies only
+    Xpad = np.fft.rfft(x, Npad)
+    fpad = np.fft.rfftfreq(Npad, Ts)
+    # Analytic transform on the fine grid
+    XT = analytic_XT(fd, T, window, [(1.0, f1, 0.0), (a, f2, phi)])
+
+    ref = np.max(np.abs(XT))            # same scale for all three curves
+    keep = (f >= fmin) & (f <= fmax)
+    kp = (fpad >= fmin) & (fpad <= fmax)
+    l_mark.set_data(f[keep], to_dB(Ts*np.abs(X[keep])/ref))
+    l_pad.set_data(fpad[kp], to_dB(Ts*np.abs(Xpad[kp])/ref))
+    l_ana.set_data(fd, to_dB(np.abs(XT)/ref))
+    v1.set_xdata([f1, f1])
+    v2.set_xdata([f2, f2])
+
+    # Bins with fk >= 0 above 1% of the largest bin
+    absX = np.abs(X)
+    count = np.sum(absX[f >= 0] > 0.01*np.max(absX))
+
+    # Largest zero-padded bin and the -6 dB (half-max) width of its peak:
+    # walk out from the peak until the spectrum drops below half.
+    mag = np.abs(Xpad)
+    kmax = np.argmax(mag)
+    half = 0.5*mag[kmax]
+    below_lo = np.nonzero(mag[:kmax] < half)[0]
+    below_hi = np.nonzero(mag[kmax:] < half)[0]
+    lo = below_lo[-1] + 1 if below_lo.size else 0
+    hi = kmax + below_hi[0] - 1 if below_hi.size else len(mag) - 1
+    width = fpad[hi] - fpad[lo]
+
+    readout.set_text(
+        f"bin spacing fs/N : {fs/N:8.3f} Hz\n"
+        f"bins > 1% (fk>=0): {count:8d}\n"
+        f"largest pad bin  : {fpad[kmax]:8.2f} Hz\n"
+        f"-6 dB width      : {width:8.2f} Hz\n"
+        f"(1/T = {1/T:.2f} Hz, 2/T = {2/T:.2f} Hz)")
+    fig.canvas.draw_idle()
+
+
+for s in (s_f1, s_df, s_lev, s_phi, s_N, s_pad):
+    s.on_changed(update)
+radio.on_clicked(update)
+
+update()
+plt.show()
+\end{lstlisting}
 
 \end{document}

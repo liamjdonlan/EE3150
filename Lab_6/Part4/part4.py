@@ -95,92 +95,118 @@ def plot_spectrogram(x, L, H, Nfft, fmax, title=""):
 
     return f_S, t_S, S
 
-# 4.1 
-# Create graphs
-plot_spectrogram(chirp, 512, 128, 4096, fs/2, "Chirp Spectrogram")
+# =====================================================================
+# Part 4 helpers: overlays, labels, and saving
+# =====================================================================
+L0, H0, NFFT = 512, 128, 4096    # Tasks 4.1 and 4.2
 
-plt.show()
+def f_inst_up(t):
+    # instantaneous frequency of chirp
+    return f_start + beta*t
+
+def f_inst_down(t):
+    # instantaneous frequency of chirp_down
+    return f_end - beta*t
+
+def overlay_fi(f_i, label):
+    # white dashed instantaneous-frequency line over the spectrogram
+    plt.plot(t_chirp, f_i(t_chirp), "w--", lw=1.2, label=label)
+
+def finish(filename):
+    plt.legend(loc="upper left")
+    plt.tight_layout()
+    plt.savefig(filename, dpi=150)
+
+# =====================================================================
+# Task 4.1: Reading a spectrogram
+# =====================================================================
+plot_spectrogram(chirp, L0, H0, NFFT, fs/2,
+                 f"Spectrogram of chirp (L = {L0}, H = {H0}, Nfft = {NFFT})")
+overlay_fi(f_inst_up, r"$f_i(t) = f_{start} + \beta t$")
+finish("chirp_spectrogram.png")
 
 chirp_down = np.flip(chirp)
 
-plot_spectrogram(chirp_down, 512, 128, 4096, fs/2, "Flipped Chirp Spectrogram")
+plot_spectrogram(chirp_down, L0, H0, NFFT, fs/2,
+                 f"Spectrogram of chirp_down (L = {L0}, H = {H0}, Nfft = {NFFT})")
+overlay_fi(f_inst_down, r"$f_{end} - \beta t$")
+finish("flipped_chirp_spectrogram.png")
 
-plt.show()
-
-X = np.fft.fft(chirp)
+# FFT magnitudes of the two chirps
 N = len(chirp)
 f = np.fft.fftfreq(N, Ts)
 pos = f >= 0
+X_up = np.fft.fft(chirp)
+X_down = np.fft.fft(chirp_down)
+print("max | |X_up| - |X_down| |:", np.max(np.abs(np.abs(X_up) - np.abs(X_down))))
 
-plt.plot(f[pos], np.abs(X[pos]), label="Chirp FFT Magnitude Graph")
+plt.figure()
+plt.plot(f[pos], np.abs(X_up[pos]), label="|X| of chirp")
+plt.xlabel("frequency (Hz)"); plt.ylabel("|X[k]|")
+plt.title("FFT magnitude of chirp")
+finish("chirp_fft_magnitude.png")
 
-plt.show()
-
-X = np.fft.fft(chirp_down)
-N = len(chirp_down)
-f = np.fft.fftfreq(N, Ts)
-pos = f >= 0
-
-plt.plot(f[pos], np.abs(X[pos]), label="Flipped Chirp FFT Magnitude Graph")
-
-plt.show()
+plt.figure()
+plt.plot(f[pos], np.abs(X_down[pos]), color="tab:orange", label="|X| of chirp_down")
+plt.xlabel("frequency (Hz)"); plt.ylabel("|X[k]|")
+plt.title("FFT magnitude of chirp_down")
+finish("flipped_chirp_fft_magnitude.png")
 
 # Play audio
 play_wav(chirp)
 play_wav(chirp_down)
 
-# 4.2
-# Low passed chirp
+# =====================================================================
+# Task 4.2: Spectrograms of the Part 3 outputs
+# =====================================================================
+# Low-passed chirp (Task 3.1 filter)
 fc = 1000.0
 N = len(chirp)
 X = np.fft.fft(chirp)
 f = np.fft.fftfreq(N, Ts)
 H = np.zeros(N)
 H[np.abs(f) <= fc] = 1   # set H to 1 wherever |f| <= fc
-Y = H*X                 # multiply bin by bin
+Y = H*X                  # multiply bin by bin
 y_lp = np.fft.ifft(Y)    # inverse FFT
 print("max |imag(y_lp)|:", np.max(np.abs(np.imag(y_lp))))
 y_lp = np.real(y_lp)
-pos = f >= 0
 
-plot_spectrogram(y_lp, 512, 128, 4096, fs/2, "Y_lp Spectrogram Graph")
+plot_spectrogram(y_lp, L0, H0, NFFT, fs/2,
+                 f"Spectrogram of low-passed chirp y_lp (L = {L0}, H = {H0}, Nfft = {NFFT})")
+overlay_fi(f_inst_up, r"$f_i(t) = f_{start} + \beta t$")
+plt.axhline(fc, color="r", ls=":", lw=1.2, label=r"cutoff $f_c$ = 1000 Hz")
+finish("y_lp_spectrogram.png")
 
-plt.show()
-
-# Twinkle
+# Twinkle (Task 3.2 filter)
 N = len(noisy_twinkle)
 X = np.fft.fft(noisy_twinkle)
 f = np.fft.fftfreq(N, Ts)
-pos = f >= 0
-
 fc = 200.0
 H = np.ones(N)
 H[np.abs(f) < fc] = 0
 Y = H*X
 y_hp = np.real(np.fft.ifft(Y))
 
-plot_spectrogram(noisy_twinkle, 512, 128, 4096, fs/2, "Noisy Twinkle Spectrogram Graph")
+plot_spectrogram(noisy_twinkle, L0, H0, NFFT, 1000,
+                 f"Spectrogram of noisy_twinkle (L = {L0}, H = {H0}, Nfft = {NFFT})")
+plt.tight_layout(); plt.savefig("noisy_twinkle_spectrogram.png", dpi=150)
 
-plt.show()
+plot_spectrogram(y_hp, L0, H0, NFFT, 1000,
+                 f"Spectrogram of high-passed twinkle, fc = 200 Hz (L = {L0}, H = {H0}, Nfft = {NFFT})")
+plt.tight_layout(); plt.savefig("filtered_twinkle_spectrogram.png", dpi=150)
 
-plot_spectrogram(y_hp, 512, 128, 4096, fs/2, "Filtered Twinkle Spectrogram Graph")
+# =====================================================================
+# Task 4.3: Choosing the frame length (H = L/4)
+# =====================================================================
+for L in (64, 512, 4096):
+    plot_spectrogram(chirp, L, L//4, NFFT, fs/2,
+                     f"Spectrogram of chirp, L = {L} (H = {L//4}, Nfft = {NFFT})")
+    overlay_fi(f_inst_up, r"$f_i(t) = f_{start} + \beta t$")
+    finish(f"chirp_spectrogram_L_{L}.png")
 
-# 4.3
-plot_spectrogram(chirp, 64, 16, 4096, fs/2, "Chirp Spectrogram L = 64")
-
-plt.show()
-
-plot_spectrogram(chirp, 512, 128, 4096, fs/2, "Chirp Spectrogram L = 512")
-
-plt.show()
-
-plot_spectrogram(chirp, 4096, 1024, 4096, fs/2, "Chirp Spectrogram L = 4096")
-
-plt.show()
-
-plot_spectrogram(twinkle, 512, 128, 4096, fs/2, "Twinkle Spectrogram L = 512")
-
-
-plot_spectrogram(twinkle, 4096, 1024, 4096, fs/2, "Twinkle Spectrogram L = 4096")
+for L in (512, 4096):
+    plot_spectrogram(twinkle, L, L//4, NFFT, fs/2,
+                     f"Spectrogram of twinkle, L = {L} (H = {L//4}, Nfft = {NFFT})")
+    plt.tight_layout(); plt.savefig(f"twinkle_spectrogram_L_{L}.png", dpi=150)
 
 plt.show()
